@@ -1,5 +1,5 @@
 import React from 'react';
-import C01_NAV_BAR from '../../components/c01-nav-bar/c01-nav-bar.js';
+import C01_NAV_BAR from '../../components/c01-nav-bar/c01.js';
 
 const P02_ABOUT_ME = () => {
     

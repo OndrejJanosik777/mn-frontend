@@ -7,10 +7,10 @@ import store from './app/store/store.js';
 
 import reportWebVitals from './reportWebVitals';
 // impoting pages
-import P00_PLAYGROUND from './pages/p00-playground/index.js';
+import P00_PLAYGROUND from './pages/p00-playground/p00.js';
 import P01_WELCOME from './pages/p01-welcome/index.js';
 import P02_ABOUT_ME from './pages/p02-about-me/index.js';
-import P03_TERMIN_RESERVATION from './pages/p03-termin-reservation/index.js';
+import P03_TERMIN_RESERVATION from './pages/p03-termin-reservation/p03.js';
 // importing styles
 import './index.css';
 

@@ -1,10 +1,10 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { increment, decrement, incrementByAmount } from '../../app/features/counter/counterSlice.js';
+import { increment, decrement, incrementByAmount } from '../../app/features/counterSlice.js';
 
-import C01_NAV_BAR from '../../components/c01-nav-bar/c01-nav-bar';
+import C01_NAV_BAR from '../../components/c01-nav-bar/c01.js';
 
 import main_png from '../p00-playground/assets/main.webp';
-import './index.scss';
+import './p00.scss';
 
 const P00_PLAYGROUND = () => {
   const count = useSelector((state) => state.counter.value);

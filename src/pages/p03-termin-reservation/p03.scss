@@ -1,0 +1,32 @@
+.p03 { 
+    background-color: rgb(236, 255, 127);
+
+    .p03-header {
+        background-color: aquamarine;
+    }
+
+    .p03-li-selected {
+        background-color: blue;
+        color: white;
+    }
+        
+    .p03-date-and-time {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        background-color: rgb(165, 87, 87);
+    }
+
+    .p03-date-and-time-table {
+        // display: flex;
+        width: 100%;
+        // justify-content: space-between;
+        border: 1px solid black;
+        border-collapse: collapse;
+
+        td, th {
+            border: 1px solid black;
+            width: 100%;
+        }
+    }
+}
