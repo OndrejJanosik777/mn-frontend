@@ -2,8 +2,8 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
 import P00_PLAYGROUND from '../../pages/p00-playground/p00.js';
-import P01_WELCOME from '../../pages/p01-welcome/index.js';
-import P02_ABOUT_ME from '../../pages/p02-about-me/index.js';
+import P01_WELCOME from '../../pages/p01-welcome/p01.js';
+import P02_ABOUT_ME from '../../pages/p02-about-me/p02.js';
 import P03_TERMIN_RESERVATION from '../../pages/p03-termin-reservation/p03.js';
 
 import './c01.scss';
