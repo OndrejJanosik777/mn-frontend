@@ -1,0 +1,37 @@
+.practice-footer {
+  .contact-link {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: #234524;
+    color: white;
+    font: 600 14px/1.5 Arial, sans-serif;
+    text-decoration: none;
+
+    &:hover, &:focus-visible { background: #305f19; }
+  }
+
+  display: grid;
+  grid-template-columns: 42fr 50fr;
+  gap: clamp(28px, 5vw, 80px);
+  padding: 44px max(6%, (100% - 920px) / 2);
+  background: #eff5eb;
+  text-align: left;
+  line-height: 1.6;
+
+  section h2 {
+    color: #086508;
+    font-size: 20px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    margin: 14px 0 20px;
+  }
+  dl > div { display: flex; justify-content: space-between; margin-bottom: 8px; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  address { font-style: normal; margin-bottom: 16px; }
+  a { color: #086508; overflow-wrap: anywhere; }
+
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
+import { selectSlot, toggleForm, changeName, reviewReservation, resetReservation } from '../../app/features/reservationSlice';
 import { useSelector, useDispatch } from 'react-redux';
-import C01_NAV_BAR from '../../components/c01-nav-bar/c01.js';
 import { setActiveService, setActiveMoment, setActiveKW } from '../../app/features/apiSlice.js';
+import { appointmentRows, openingHours } from '../../app/openingHours';
 import './p03.scss';
 
 const services = [
@@ -15,8 +16,6 @@ const services = [
   [8, 'Energiebehandlung', 90],
 ];
 
-const times = ['07:30', '08:00', '08:30', '09:30', '10:30'];
-const firstSlot = [2, 0, 4, 0, 0];
 const months = 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');
 const descriptions = [
   'Wir besprechen Ihre Wünsche und planen gemeinsam die erste Behandlung.',
@@ -46,10 +45,10 @@ function formatDate(date) {
 export default function P03_TERMIN_RESERVATION() {
   const { activeService, activeMoment } = useSelector(state => state.api);
   const dispatch = useDispatch();
-  const [slot, setSlot] = useState('');
-  const [expanded, setExpanded] = useState(false);
-  const [preview, setPreview] = useState('');
+  const { slot, expanded, first, last, reviewed } = useSelector(state => state.reservation);
+  useEffect(() => () => { dispatch(resetReservation()); }, [dispatch]);
   const service = services.find(([id]) => id === activeService);
+  const rows = appointmentRows(service ? service[2] : 45);
   const monday = activeMoment.clone().startOf('isoWeek');
   const friday = monday.clone().add(4, 'days');
 
@@ -57,20 +56,20 @@ export default function P03_TERMIN_RESERVATION() {
     const next = activeMoment.clone().add(offset, 'week');
     dispatch(setActiveMoment(next));
     dispatch(setActiveKW(next.format('WW')));
-    setSlot('');
-    setExpanded(false);
-    setPreview('');
+  }
+
+  function handleNameChange(event) {
+    const { name, value } = event.target;
+    dispatch(changeName({ name, value }));
   }
 
   function review(event) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setPreview(data.get('first').trim() + ' ' + data.get('last').trim());
+    dispatch(reviewReservation());
   }
 
   return (
     <div className="p03" lang="de">
-      <nav><Icon /><C01_NAV_BAR /></nav>
       <header>
         <Icon />
         <div><h1>Termin Reservation</h1>Wählen Sie Ihre Behandlung, Datum und Uhrzeit.</div>
@@ -81,7 +80,7 @@ export default function P03_TERMIN_RESERVATION() {
           <div className="choices"><div>
           {services.map(([id, name, minutes]) => (
             <button key={id} className="service" aria-pressed={activeService === id}
-              onClick={() => { dispatch(setActiveService(id)); setPreview(''); }}>
+              onClick={() => { if (id !== activeService) dispatch(setActiveService(id)); }}>
               {name}<strong>{minutes} min</strong>
             </button>
           ))}
@@ -103,17 +102,19 @@ export default function P03_TERMIN_RESERVATION() {
             </div>
             <button aria-label="Nächste Woche" onClick={() => changeWeek(1)}>›</button>
           </div>
+          <p>{service ? "Startzeiten für " + service[2] + " Minuten" : "Bitte zuerst eine Behandlung wählen."} · Für weitere Zeiten nach unten scrollen.</p>
           <div className="calendar">
-            {['Mo','Di','Mi','Do','Fr'].map((day, i) => {
+            {openingHours.map(([weekday], i) => {
+              const day = weekday.slice(0, 2);
               const date = monday.clone().add(i, 'days');
               return (
                 <div key={day}>
-                  {day}<b>{date.date()}. {months[date.month()]}</b>
-                  {times.map((time, row) => {
+                  <div className="day">{day}<b>{date.date()}. {months[date.month()]}</b></div>
+                  {rows.map(({ time, available }) => {
                     const label = day + ', ' + formatDate(date) + ' · ' + time + ' Uhr';
-                    return row < firstSlot[i] ? <span key={time}>–</span> :
-                      <button key={time} aria-label={label} aria-pressed={slot === label}
-                        onClick={() => { setSlot(label); setPreview(''); }}>{time}</button>;
+                    return !available[i] ? <span key={time}>–</span> :
+                      <button disabled={!service} key={time} aria-label={label} aria-pressed={slot === label}
+                        onClick={() => dispatch(selectSlot(label))}>{time}</button>;
                   })}
                 </div>
               );
@@ -129,16 +130,16 @@ export default function P03_TERMIN_RESERVATION() {
             <div><dt><Icon type="clock" />Uhrzeit</dt><dd>{slot.split(' · ')[1] || '–'}</dd></div>
           </dl>
           <button className="book" disabled={!service || !slot} aria-expanded={expanded}
-            onClick={() => setExpanded(!expanded)}><Icon type="date" />Termin buchen</button>
+            onClick={() => dispatch(toggleForm())}><Icon type="date" />Termin buchen</button>
           {expanded && <>
-          <form onSubmit={review} onChange={() => setPreview('')}>
-            <label>Vorname<input name="first" autoComplete="given-name" required pattern=".*\S.*" /></label>
-            <label>Nachname<input name="last" autoComplete="family-name" required pattern=".*\S.*" /></label>
+          <form onSubmit={review}>
+            <label>Vorname<input name="first" value={first} onChange={handleNameChange} autoComplete="given-name" required pattern=".*\S.*" /></label>
+            <label>Nachname<input name="last" value={last} onChange={handleNameChange} autoComplete="family-name" required pattern=".*\S.*" /></label>
             <button disabled={!service || !slot}>Termin prüfen →</button>
           </form>
           <div role="status">
-            {preview && <p>{preview} · {service[1]} ({service[2]} Min.) · {slot}</p>}
-            Vorschau mit Beispielzeiten. Es wird keine Buchung übermittelt.
+            {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot}</p>}
+            Vorschau ohne Abgleich mit bereits gebuchten Terminen. Es wird keine Buchung übermittelt.
           </div>
           </>}
         </section>

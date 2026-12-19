@@ -5,25 +5,29 @@ import { Provider } from 'react-redux';
 import store from './app/store/store.js';
 
 
+import C01_NAV_BAR from './components/c01-nav-bar/c01.js';
 import reportWebVitals from './reportWebVitals';
 // impoting pages
 import P00_PLAYGROUND from './pages/p00-playground/p00.js';
 import P01_WELCOME from './pages/p01-welcome/p01.js';
 import P02_ABOUT_ME from './pages/p02-about-me/p02.js';
 import P03_TERMIN_RESERVATION from './pages/p03-termin-reservation/p03.js';
+import P04_CONTACT from './pages/p04-contact/p04.js';
 // importing styles
-import './index.css';
+import './index.scss';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   // <React.StrictMode>
   <Provider store={store}>
     <BrowserRouter>
+      <C01_NAV_BAR />
       <Routes>
         <Route path="/" element={<P00_PLAYGROUND />} />
         <Route path="/welcome" element={<P01_WELCOME />} />
         <Route path="/about-me" element={<P02_ABOUT_ME />} />
         <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
+        <Route path="/kontakt" element={<P04_CONTACT />} />
       </Routes>
     </BrowserRouter>
   </Provider>

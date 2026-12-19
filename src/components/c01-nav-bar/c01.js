@@ -1,35 +1,18 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
 import { NavLink } from 'react-router-dom';
-import P00_PLAYGROUND from '../../pages/p00-playground/p00.js';
-import P01_WELCOME from '../../pages/p01-welcome/p01.js';
-import P02_ABOUT_ME from '../../pages/p02-about-me/p02.js';
-import P03_TERMIN_RESERVATION from '../../pages/p03-termin-reservation/p03.js';
-
 import './c01.scss';
 
-const C01_NAV_BAR = () => {
-    const navigate = useNavigate();
-
+export default function C01_NAV_BAR() {
   return (
-    <div className="c01-nav-bar">
-        {/* <div className="nav-item" onClick={() => navigate('/playground')}>
-            Playground
-        </div> */}
-        <div className="c01-nav-item" onClick={() => navigate("/")}>
-            Playground
-        </div>
-        <div className="c01-nav-item" onClick={() => navigate('/welcome')}>
-            Welcome
-        </div>
-        <div className="c01-nav-item" onClick={() => navigate('/about-me')}>
-            About me
-        </div>
-        <div className="c01-nav-item" onClick={() => navigate('/termin-reservation')}>
-            Termin Reservation
-        </div>
-    </div>
-    );  
+    <nav className="c01-nav-bar" aria-label="Hauptnavigation">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <path d="M12 20Q5 13 12 3Q19 13 12 20ZM10 20Q3 18 3 7L8 10M14 20Q21 18 21 7L16 10M4 13L1 14Q4 21 10 21M20 13L23 14Q20 21 14 21" />
+      </svg>
+      <div>
+        <NavLink to="/welcome">Welcome</NavLink>
+        <NavLink to="/about-me">About me</NavLink>
+        <NavLink to="/termin-reservation">Termin Reservation</NavLink>
+      </div>
+    </nav>
+  );
 }
-
-export default C01_NAV_BAR;

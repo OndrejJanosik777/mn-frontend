@@ -32,33 +32,10 @@
   }
   :focus-visible { outline: 3px solid #ad6a21; outline-offset: 1px; }
 
-  nav, header {
+  header {
     display: flex;
     align-items: center;
     padding-inline: max(3.5%, (100% - 960px) / 2);
-  }
-  nav {
-    background: #234524;
-    svg { color: white; width: 40px; margin-right: 2%; }
-    .c01-nav-bar { background: none; padding: 0; }
-    .c01-nav-item {
-      border: none;
-      color: white;
-      cursor: pointer;
-      font-size: clamp(12px, 2vw, 16px);
-      padding: 0 3%;
-      border-left: 1px solid #ffffff45;
-      &:hover { text-decoration: underline; }
-      &:last-child {
-        background: #d9ebb8;
-        color: #12240d;
-        border-radius: 0 0 15px 15px;
-        padding-block: 12px;
-        margin-bottom: 6px;
-      }
-    }
-  }
-  header {
     height: clamp(160px, 23vw, 255px);
     padding-bottom: 36px;
     gap: 14px;
@@ -164,13 +141,21 @@
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     border-radius: 11px;
-    overflow: hidden;
+    max-height: min(60vh, 480px);
+    overflow-y: auto;
+    scroll-padding-top: 54px;
     text-align: center;
     background: #faf9f5;
     > div {
-      background: linear-gradient(#294e28 52px, transparent 52px);
+      padding-bottom: 6px;
+    }
+    .day {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #294e28;
       color: white;
-      padding: 6px 0;
+      padding-top: 6px;
       font-weight: bold;
       border-right: 1px solid #ffffff88;
     }
@@ -220,8 +205,6 @@
 
   @media (max-width: 660px) {
     font-size: 13px;
-    nav svg { display: none; }
-    nav .c01-nav-item { padding-inline: 1%; text-align: center; }
     header { font-size: 12px; gap: 6px; }
     header svg { width: 32px; }
     .choices, form { display: block; }
@@ -233,7 +216,7 @@
     .service strong { font-size: 12px; padding: 3px 5px; }
     .week { gap: 5px; margin-inline: 0; }
     .week svg { display: none; }
-    .calendar button, .calendar span { line-height: 38px; width: 94%; }
+    .calendar button, .calendar span { height: 40px; line-height: 38px; width: 94%; }
     .calendar b { height: 29px; font-size: 11px; }
     dl { grid-template-columns: 1.2fr 1fr; row-gap: 14px; }
     dl div { padding-left: 29px; border: none; }

@@ -1,0 +1,48 @@
+.p02 {
+  color: #303a32;
+  background: white;
+  text-align: left;
+  line-height: 1.6;
+}
+.p02 header {
+  height: clamp(165px, 17vw, 310px);
+  background: linear-gradient(#102a17a8, transparent),
+    url("https://images.squarespace-cdn.com/content/v1/635b8cb652d4e8330241b8e6/c7e73282-1d24-4cd2-970d-274b08104c03/IMG_2743.JPG?format=2500w") center / cover #37583b;
+  position: relative;
+  overflow: hidden;
+}
+.p02 header::after {
+  content: "";
+  position: absolute;
+  inset: auto -10% -35px;
+  height: 60px;
+  background: white;
+  border-radius: 50%;
+}
+.p02 :is(h1,h2,h3) {
+  color: #086508;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+.p02 h1 {
+  font-size: clamp(36px, 4vw, 56px);
+  text-align: center;
+  margin: 1.4em 0 1.8em;
+}
+.p02 .profile {
+  display: grid;
+  grid-template-columns: 42fr 50fr;
+  gap: clamp(28px, 5vw, 80px);
+  padding: 0 max(6%, (100% - 920px) / 2) 80px;
+}
+.p02 img { width: 100%; }
+.p02 h2 { font-size: 30px; margin: 14px 0 32px; }
+.p02 h3 { margin: 32px 0 12px; }
+.p02 ul { padding-left: 1.2em; }
+.p02 li { margin-bottom: 10px; }
+.p02 a { color: #086508; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .p02 .profile { grid-template-columns: minmax(0, 1fr); }
+  .p02 img { max-width: 380px; justify-self: center; }
+  .p02 h1 { margin: 1em 0; }
+}
