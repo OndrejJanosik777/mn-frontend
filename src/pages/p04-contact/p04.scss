@@ -30,6 +30,45 @@
     resize: vertical;
   }
 
+  .confirmation {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-weight: 400;
+    cursor: pointer;
+
+    input {
+      flex: 0 0 19px;
+      height: 19px;
+      margin: 3px 0 0;
+      padding: 0;
+      accent-color: #234524;
+    }
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+
+    .terms-link {
+      padding: 12px 20px;
+      border: 1px solid #234524;
+      border-radius: 24px;
+      text-decoration: none;
+      font-weight: 600;
+      &:hover, &:focus-visible { background: #eff5eb; }
+    }
+
+    @media (max-width: 440px) {
+      flex-direction: column;
+      align-items: stretch;
+      text-align: center;
+    }
+  }
+
   button {
     border: none;
     border-radius: 24px;
@@ -38,7 +77,6 @@
     color: white;
     font: inherit;
     font-weight: 600;
-    margin-top: 20px;
     cursor: pointer;
     &:disabled { cursor: wait; opacity: .7; }
     &:hover { background: #305f19; }
