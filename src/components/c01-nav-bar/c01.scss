@@ -87,10 +87,29 @@
     }
   }
 
-  @media (max-width: 660px) {
+  .language-select {
+    margin-left: 16px;
+    padding: 8px 10px;
+    color: white;
+    background: #234524;
+    border: 1px solid #ffffff80;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+    &:focus-visible { outline: 3px solid #efb354; outline-offset: 2px; }
+  }
+
+  @media (max-width: 800px) {
     svg { display: none; }
     > div > a, summary { padding-inline: 4px; text-align: center; }
     details { position: static; }
-    ul { top: 100%; }
+    ul { top: 100%; z-index: 1; }
+  }
+
+  @media (max-width: 580px) {
+    flex-wrap: wrap;
+    > div { flex-basis: 100%; }
+    > div > a { max-width: 30%; overflow-wrap: anywhere; }
+    .language-select { margin: 2px 0 8px auto; font-size: 14px; }
   }
 }

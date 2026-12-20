@@ -1,3 +1,4 @@
+import { LanguageProvider, useLanguage } from './app/language';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
@@ -23,34 +24,39 @@ import Privacy from './pages/p08-privacy/Privacy';
 // importing styles
 import './index.scss';
 
+function AdminPage() {
+  const { t } = useLanguage();
+  return apiOrigin ? <a href={apiOrigin + '/admin/'}>{t('Zur Praxisverwaltung')}</a> : <Admin />;
+}
+
 const Router = apiOrigin ? HashRouter : BrowserRouter;
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   // <React.StrictMode>
   <Provider store={store}>
-    <Router>
-      <CookieNotice />
-      <C01_NAV_BAR />
-      <Routes>
-        <Route path="/" element={<P01_WELCOME />} />
-        {process.env.NODE_ENV === 'development' && (
-          <Route path="/playground" element={<P00_PLAYGROUND />} />
-        )}
-        <Route path="/welcome" element={<P01_WELCOME />} />
-        <Route path="/ueber-mich" element={<P02_ABOUT_ME />} />
-        <Route path="/about-me" element={<P02_ABOUT_ME />} />
-        <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
-        <Route path="/kontakt" element={<P04_CONTACT />} />
-        <Route path="/agb" element={<Terms />} />
-        <Route path="/datenschutz" element={<Privacy />} />
-        <Route path="/verwaltung" element={apiOrigin
-          ? <a href={apiOrigin + '/admin/'}>Zur Praxisverwaltung</a>
-          : <Admin />} />
-        {treatments.map(([title, slug]) => (
-          <Route key={slug} path={treatmentUrl(slug)} element={<TreatmentPage key={slug} slug={slug} title={title} />} />
-        ))}
-      </Routes>
-    </Router>
+    <LanguageProvider>
+      <Router>
+        <CookieNotice />
+        <C01_NAV_BAR />
+        <Routes>
+          <Route path="/" element={<P01_WELCOME />} />
+          {process.env.NODE_ENV === 'development' && (
+            <Route path="/playground" element={<P00_PLAYGROUND />} />
+          )}
+          <Route path="/welcome" element={<P01_WELCOME />} />
+          <Route path="/ueber-mich" element={<P02_ABOUT_ME />} />
+          <Route path="/about-me" element={<P02_ABOUT_ME />} />
+          <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
+          <Route path="/kontakt" element={<P04_CONTACT />} />
+          <Route path="/agb" element={<Terms />} />
+          <Route path="/datenschutz" element={<Privacy />} />
+          <Route path="/verwaltung" element={<AdminPage />} />
+          {treatments.map(([title, slug]) => (
+            <Route key={slug} path={treatmentUrl(slug)} element={<TreatmentPage key={slug} slug={slug} title={title} />} />
+          ))}
+        </Routes>
+      </Router>
+    </LanguageProvider>
   </Provider>
 );
 

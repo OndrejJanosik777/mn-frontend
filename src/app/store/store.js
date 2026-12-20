@@ -1,3 +1,4 @@
+import language from '../language';
 import { appointmentApi } from '../features/appointmentApi';
 import { configureStore } from '@reduxjs/toolkit';
 import contact from '../features/contactSlice';
@@ -13,6 +14,7 @@ import apiMiddleware from './middleware/apiMiddleware';
 export default configureStore({
     reducer: {
         [appointmentApi.reducerPath]: appointmentApi.reducer,
+        language,
         contact,
         cookieNotice,
         admin,

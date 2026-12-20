@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { treatments, treatmentUrl } from '../../app/treatments';
 import api from '../../app/features/apiSlice';
+import language, { LanguageProvider } from '../../app/language';
 
 jest.mock('../../app/features/appointmentApi', () => ({
   useTreatmentsQuery: () => ({ data: require('../../app/services.json') }),
@@ -19,6 +20,24 @@ const TreatmentPage = require('./p05').default;
 
 beforeEach(() => jest.spyOn(window, 'scrollTo').mockImplementation(() => {}));
 afterEach(() => jest.restoreAllMocks());
+
+test('Sprachwahl übersetzt Menü und Behandlungen und bleibt gespeichert', () => {
+  const makeStore = () => configureStore({ reducer: { language } });
+  const store = makeStore();
+  render(<Provider store={store}><LanguageProvider><MemoryRouter><Nav /></MemoryRouter></LanguageProvider></Provider>);
+  const select = screen.getByRole('combobox', { name: 'Sprache' });
+  fireEvent.change(select, { target: { value: 'en' } });
+  expect(screen.getByText('About me')).toBeInTheDocument();
+  expect(screen.getByText('Classical massage')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en');
+  fireEvent.change(select, { target: { value: 'pl' } });
+  expect(screen.getByText('Umów wizytę')).toBeInTheDocument();
+  expect(screen.getByText('Masaż klasyczny')).toBeInTheDocument();
+  expect(makeStore().getState().language).toBe('pl');
+  fireEvent.change(select, { target: { value: 'de' } });
+  expect(screen.getByText('Startseite')).toBeInTheDocument();
+  localStorage.removeItem('mn_language');
+});
 
 test('Hauptnavigation zeigt deutsche Seitennamen', () => {
   render(<MemoryRouter><Nav /></MemoryRouter>);

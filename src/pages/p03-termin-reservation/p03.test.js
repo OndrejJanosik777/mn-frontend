@@ -7,12 +7,38 @@ import moment from 'moment';
 import reservation from '../../app/features/reservationSlice';
 import { useBusyQuery, useRequestAppointmentMutation } from '../../app/features/appointmentApi';
 import Reservation from './p03';
+import language, { LanguageProvider, useLanguage } from '../../app/language';
+
+function SwitchLanguage() {
+  const { select } = useLanguage();
+  return <button onClick={() => select('pl')}>Polski</button>;
+}
 
 jest.mock('../../app/features/appointmentApi', () => ({
   useTreatmentsQuery: () => ({ data: [[2, 'Klassische Massage', 60]] }),
   useHoursQuery: () => ({ data: [['Montag', [[720, 1230]], 0]] }),
   useBusyQuery: jest.fn(), useRequestAppointmentMutation: jest.fn(),
 }));
+
+test('Sprachwechsel behält Termin und Eingaben bei', () => {
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const api = { activeService: 2, activeMoment: moment('2035-01-01') };
+  const store = configureStore({ reducer: { language, reservation, api: () => api }, middleware: get => get({ serializableCheck: false }) });
+  useBusyQuery.mockReturnValue({ currentData: { now: '2034-12-31 12:00', busy: [] } });
+  useRequestAppointmentMutation.mockReturnValue([jest.fn(), { reset: jest.fn() }]);
+  render(<Provider store={store}><LanguageProvider><HashRouter>
+    <SwitchLanguage /><Reservation />
+  </HashRouter></LanguageProvider></Provider>);
+  fireEvent.click(screen.getByLabelText(/Mo,.*13:30 Uhr/));
+  fireEvent.click(screen.getByText('Termin buchen'));
+  fireEvent.change(screen.getByLabelText('Vorname'), { target: { value: 'Anna' } });
+  fireEvent.click(screen.getByText('Polski'));
+  expect(screen.getByLabelText('Imię')).toHaveValue('Anna');
+  expect(screen.getByRole('button', { pressed: true, name: /sty.*13:30/ })).toBeInTheDocument();
+  expect(screen.getByText('Sprawdź termin →')).toBeInTheDocument();
+  localStorage.removeItem('mn_language');
+  jest.restoreAllMocks();
+});
 
 test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', async () => {
   jest.spyOn(window, 'scrollTo').mockImplementation(() => {});

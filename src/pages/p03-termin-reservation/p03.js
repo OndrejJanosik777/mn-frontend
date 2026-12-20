@@ -1,4 +1,6 @@
+import { useLanguage } from '../../app/language';
 import { useTreatmentsQuery, useHoursQuery, useBusyQuery, useRequestAppointmentMutation } from '../../app/features/appointmentApi';
+import moment from 'moment';
 import React, { useEffect } from 'react';
 import { Link } from 'react-router';
 import { selectSlot, toggleForm, changeName, changeConfirmation, reviewReservation, resetReservation } from '../../app/features/reservationSlice';
@@ -10,7 +12,6 @@ import './p03.scss';
 
 
 const termsUrl = '/agb';
-const months = 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');
 const descriptions = [
   'Wir besprechen Ihre Wünsche und planen gemeinsam die erste Behandlung.',
   'Eine klassische Massage mit Fokus auf die von Ihnen gewählten Körperbereiche.',
@@ -32,11 +33,12 @@ function Icon({ type = 'lotus' }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24"><path d={paths[type]} /></svg>;
 }
 
-function formatDate(date) {
-  return date.date() + '. ' + months[date.month()] + ' ' + date.year();
+function displayDate(date, code, options) {
+  return new Intl.DateTimeFormat(code === 'de' ? 'de-CH' : code === 'en' ? 'en-GB' : 'pl', options).format(date.toDate());
 }
 
 export default function P03_TERMIN_RESERVATION() {
+  const { t, code } = useLanguage();
   const { activeService, activeMoment } = useSelector(state => state.api);
   const dispatch = useDispatch();
   const { slot, expanded, first, last, email, reviewed, privacyRead, termsAccepted } = useSelector(state => state.reservation);
@@ -49,6 +51,10 @@ export default function P03_TERMIN_RESERVATION() {
   const services = catalog.data || [];
   const openingHours = hours.data || [];
   const service = services.find(([id]) => id === activeService);
+  const formatDate = date => displayDate(date, code, { day: 'numeric', month: 'short', year: 'numeric' });
+  const slotDate = date => displayDate(date, code, { weekday: 'short' }).replace('.', '') + ', ' + formatDate(date);
+  const slotTime = time => time + (code === 'de' ? ' Uhr' : '');
+  const selectedDate = slot && slotDate(moment(slot.day));
   const rows = appointmentRows(service ? service[2] : 45, openingHours);
   const monday = activeMoment.clone().startOf('isoWeek');
   const lastDay = monday.clone().add(openingHours.at(-1)?.[2] ?? 4, 'days');
@@ -97,59 +103,60 @@ export default function P03_TERMIN_RESERVATION() {
 
 
   return (
-    <div className="p03" lang="de-CH">
+    <div className="p03">
       <header>
         <Icon />
-        <div><h1>Terminreservation</h1>Wählen Sie die Behandlung, das Datum und die Uhrzeit.</div>
+        <div><h1>{t('Terminreservation')}</h1>{t('Wählen Sie die Behandlung, das Datum und die Uhrzeit.')}</div>
       </header>
       <main>
         <fieldset disabled={isLoading}>
         <section>
-          <h2><span>1</span>Behandlung auswählen</h2>
-          {(catalog.isLoading || hours.isLoading) && <p>Praxisdaten werden geladen …</p>}
-          {(catalog.isError || hours.isError) && <p role="alert">Praxisdaten konnten nicht geladen werden. <button onClick={() => { catalog.refetch(); hours.refetch(); }}>Erneut laden</button></p>}
+          <h2><span>1</span>{t('Behandlung auswählen')}</h2>
+          {(catalog.isLoading || hours.isLoading) && <p>{t('Praxisdaten werden geladen …')}</p>}
+          {(catalog.isError || hours.isError) && <p role="alert">{t('Praxisdaten konnten nicht geladen werden.')} <button onClick={() => { catalog.refetch(); hours.refetch(); }}>{t('Erneut laden')}</button></p>}
           <div className="choices"><div>
           {services.map(([id, name, minutes]) => (
             <button key={id} className="service" aria-pressed={activeService === id}
               onClick={() => { if (id !== activeService) { reset(); dispatch(setActiveService(id)); } }}>
-              {name}<strong>{minutes} min</strong>
+              {t(name)}<strong>{minutes} min</strong>
             </button>
           ))}
           </div>
           <aside aria-live="polite">
             <Icon type={[4,6].includes(activeService) ? 'feet' : 'lotus'} />
-            <h3>{service ? service[1] : 'Ihre Behandlung'}</h3>
-            {service ? (service[3] || descriptions[activeService - 1] || '') : 'Wählen Sie eine Behandlung, um mehr darüber zu erfahren.'}
+            <h3>{service ? t(service[1]) : t('Ihre Behandlung')}</h3>
+            {service ? t(service[3] || descriptions[activeService - 1] || '') : t('Wählen Sie eine Behandlung, um mehr darüber zu erfahren.')}
             <Icon />
           </aside>
           </div>
         </section>
         <section>
-          <h2><span>2</span>Datum und Uhrzeit wählen</h2>
+          <h2><span>2</span>{t('Datum und Uhrzeit wählen')}</h2>
           <div className="week">
-            <button aria-label="Vorherige Woche" onClick={() => changeWeek(-1)}>‹</button>
+            <button aria-label={t('Vorherige Woche')} onClick={() => changeWeek(-1)}>‹</button>
             <div aria-live="polite">
-              <Icon type="date" /> KW {monday.format('WW')} ({formatDate(monday)} – {formatDate(lastDay)})
+              <Icon type="date" /> {t('KW')} {monday.format('WW')} ({formatDate(monday)} – {formatDate(lastDay)})
             </div>
-            <button aria-label="Nächste Woche" onClick={() => changeWeek(1)}>›</button>
+            <button aria-label={t('Nächste Woche')} onClick={() => changeWeek(1)}>›</button>
           </div>
-          <p>{service ? "Startzeiten für " + service[2] + " Minuten" : "Bitte zuerst eine Behandlung wählen."} · Für weitere Zeiten nach unten scrollen.</p>
-          {isError && <p role="alert">Zeiten konnten nicht geladen werden. <button onClick={refetch}>Erneut laden</button></p>}
-          {!schedule && !isError && <p>Termine werden geladen …</p>}
-          {hours.data && !hours.isError && !rows.length && <p>Keine passenden Öffnungszeiten verfügbar.</p>}
+          <p>{service ? t('Startzeiten für') + ' ' + service[2] + ' ' + t('Minuten') : t('Bitte zuerst eine Behandlung wählen.')} · {t('Für weitere Zeiten nach unten scrollen.')}</p>
+          {isError && <p role="alert">{t('Zeiten konnten nicht geladen werden.')} <button onClick={refetch}>{t('Erneut laden')}</button></p>}
+          {!schedule && !isError && <p>{t('Termine werden geladen …')}</p>}
+          {hours.data && !hours.isError && !rows.length && <p>{t('Keine passenden Öffnungszeiten verfügbar.')}</p>}
           <div className="calendar">
             {openingHours.map(([weekday, , weekdayIndex], i) => {
-              const day = weekday.slice(0, 2);
+              const day = code === 'de' ? weekday.slice(0, 2) : t(weekday).slice(0, 3);
               const date = monday.clone().add(weekdayIndex, 'days');
               const iso = date.format('YYYY-MM-DD');
+              const dateLabel = slotDate(date);
               return (
                 <div key={day}>
-                  <div className="day">{day}<b>{date.date()}. {months[date.month()]}</b></div>
+                  <div className="day">{day}<b>{displayDate(date, code, { day: 'numeric', month: 'short' })}</b></div>
                   {rows.map(({ time, available }) => {
-                    const label = day + ', ' + formatDate(date) + ' · ' + time + ' Uhr';
+                    const label = dateLabel + ' · ' + slotTime(time);
                     return !available[i] || blocked(iso, time) ? <span key={time}>–</span> :
-                      <button disabled={!service} key={time} aria-label={label} aria-pressed={slot?.label === label}
-                        onClick={() => { reset(); dispatch(selectSlot({ day: iso, time, label })); }}>{time}</button>;
+                      <button disabled={!service} key={time} aria-label={label} aria-pressed={slot?.day === iso && slot.time === time}
+                        onClick={() => { reset(); dispatch(selectSlot({ day: iso, time })); }}>{time}</button>;
                   })}
                 </div>
               );
@@ -157,44 +164,44 @@ export default function P03_TERMIN_RESERVATION() {
           </div>
         </section>
         <section className="details">
-          <h2><span>3</span>Buchung abschliessen</h2>
+          <h2><span>3</span>{t('Buchung abschliessen')}</h2>
           <dl>
-            <div><dt><Icon />Behandlung</dt><dd>{service?.[1] || '–'}</dd></div>
-            <div><dt><Icon type="clock" />Dauer</dt><dd>{service ? service[2] + ' Minuten' : '–'}</dd></div>
-            <div><dt><Icon type="date" />Datum</dt><dd>{slot?.label.split(' · ')[0] || '–'}</dd></div>
-            <div><dt><Icon type="clock" />Uhrzeit</dt><dd>{slot?.label.split(' · ')[1] || '–'}</dd></div>
+            <div><dt><Icon />{t('Behandlung')}</dt><dd>{t(service?.[1]) || '–'}</dd></div>
+            <div><dt><Icon type="clock" />{t('Dauer')}</dt><dd>{service ? service[2] + ' ' + t('Minuten') : '–'}</dd></div>
+            <div><dt><Icon type="date" />{t('Datum')}</dt><dd>{selectedDate || '–'}</dd></div>
+            <div><dt><Icon type="clock" />{t('Uhrzeit')}</dt><dd>{slot ? slotTime(slot.time) : '–'}</dd></div>
           </dl>
           <div className="booking-actions">
             <button className="book" disabled={!service || !slot} aria-expanded={expanded}
-              onClick={() => dispatch(toggleForm())}><Icon type="date" />Termin buchen</button>
+              onClick={() => dispatch(toggleForm())}><Icon type="date" />{t('Termin buchen')}</button>
             <Link className="terms-link" to={termsUrl} target="_blank" rel="noopener noreferrer">
-              AGB lesen <span aria-hidden="true">↗</span>
+              {t('AGB lesen')} <span aria-hidden="true">↗</span>
             </Link>
           </div>
           {expanded && service && <>
           <form onSubmit={submit}>
-            <label>Vorname<input name="first" value={first} onChange={handleNameChange} maxLength={79} autoComplete="given-name" required pattern=".*\S.*" /></label>
-            <label>Nachname<input name="last" value={last} onChange={handleNameChange} maxLength={79} autoComplete="family-name" required pattern=".*\S.*" /></label>
-            <label>E-Mail<input type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={handleNameChange} /></label>
+            <label>{t('Vorname')}<input name="first" value={first} onChange={handleNameChange} maxLength={79} autoComplete="given-name" required pattern=".*\S.*" /></label>
+            <label>{t('Nachname')}<input name="last" value={last} onChange={handleNameChange} maxLength={79} autoComplete="family-name" required pattern=".*\S.*" /></label>
+            <label>{t('E-Mail')}<input type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={handleNameChange} /></label>
             <label className="confirmation">
               <input type="checkbox" name="privacyRead" checked={privacyRead} onChange={handleConfirmation} required />
-              <span>Ich habe die <Link to="/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</Link> gelesen.</span>
+              <span>{t('Ich habe die')} <Link to="/datenschutz" target="_blank" rel="noopener noreferrer">{t('Datenschutzerklärung')}</Link>{t(' gelesen.')}</span>
             </label>
             <label className="confirmation">
               <input type="checkbox" name="termsAccepted" checked={termsAccepted} onChange={handleConfirmation} required />
-              <span>Ich akzeptiere die <Link to={termsUrl} target="_blank" rel="noopener noreferrer">Allgemeinen Geschäftsbedingungen (AGB)</Link>.</span>
+              <span>{t('Ich akzeptiere die')} <Link to={termsUrl} target="_blank" rel="noopener noreferrer">{t('Allgemeinen Geschäftsbedingungen (AGB)')}</Link>.</span>
             </label>
-            {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot.label}</p>}
+            {reviewed && <p>{first.trim()} {last.trim()} · {t(service[1])} ({service[2]} {t('Min.')}) · {selectedDate} · {slotTime(slot.time)}</p>}
             <button disabled={!slot || blocked(slot.day, slot.time)}>
-              {isLoading ? 'Wird gespeichert …' : reviewed ? 'Anfrage absenden' : 'Termin prüfen →'}
+              {isLoading ? t('Wird gespeichert …') : reviewed ? t('Anfrage absenden') : t('Termin prüfen →')}
             </button>
           </form>
           </>}
           <div role="status">
-            {isSuccess && <p>Ihre Anfrage ist eingegangen. Der Termin ist erst nach Bestätigung durch die Praxis verbindlich.</p>}
+            {isSuccess && <p>{t('Ihre Anfrage ist eingegangen. Der Termin ist erst nach Bestätigung durch die Praxis verbindlich.')}</p>}
             {slot && (error?.status === 409 || (schedule && !isError && blocked(slot.day, slot.time))) ?
-              <p>Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere Zeit.</p> :
-              error && <p>Die Anfrage konnte nicht gespeichert werden. Bitte prüfen Sie die Eingaben oder kontaktieren Sie die Praxis.</p>}
+              <p>{t('Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere Zeit.')}</p> :
+              error && <p>{t('Die Anfrage konnte nicht gespeichert werden. Bitte prüfen Sie die Eingaben oder kontaktieren Sie die Praxis.')}</p>}
           </div>
         </section>
         </fieldset>

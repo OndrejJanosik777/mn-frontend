@@ -1,3 +1,4 @@
+import { useLanguage } from '../../app/language';
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import PracticeFooter from '../../components/practice-footer/PracticeFooter';
@@ -16,6 +17,7 @@ const photos = [
 ];
 
 function Gallery() {
+  const { t } = useLanguage();
   const strip = useRef(null);
 
   function scroll(direction) {
@@ -27,48 +29,49 @@ function Gallery() {
   }
 
   return (
-    <section className="gallery" aria-label="Einblicke in die Praxis">
+    <section className="gallery" aria-label={t('Einblicke in die Praxis')}>
       <div ref={strip}>
         {photos.map(photo => <img key={photo} src={image(photo, 750)} alt="" loading="lazy" />)}
       </div>
-      <button aria-label="Vorheriges Bild" onClick={() => scroll(-1)}>‹</button>
-      <button aria-label="Nächstes Bild" onClick={() => scroll(1)}>›</button>
+      <button aria-label={t('Vorheriges Bild')} onClick={() => scroll(-1)}>‹</button>
+      <button aria-label={t('Nächstes Bild')} onClick={() => scroll(1)}>›</button>
     </section>
   );
 }
 
 export default function P01_WELCOME() {
+  const { t } = useLanguage();
   return (
-    <div className="p01" lang="de-CH">
+    <div className="p01">
       <header>
         <img src={image('8541eab7-82bb-4ee7-855d-d4a30ef9142c/Logo+Ilona_Libelle_neg.png', 1000)} alt="Medicina Naturalis – Ilona Łypik" />
       </header>
       <main>
         <section className="intro">
-          <h1>Ilona Łypik<br />Praxis für Naturheilkunde TEN</h1>
-          <h2>Ihre Natur ruft Sie.</h2>
-          <p>Willkommen bei Medicina Naturalis in Buchs SG. In meiner Praxis verbinde ich die Traditionelle Europäische Naturheilkunde (TEN) mit heutigen Arbeitsmethoden.</p>
-          <p>Was beschäftigt Sie im Alltag? Wann machen sich Ihre Beschwerden bemerkbar? Im persönlichen Gespräch nehmen wir uns Zeit für diese Fragen und besprechen, welche Behandlung zu Ihnen passt.</p>
+          <h1>Ilona Łypik<br />{t('Praxis für Naturheilkunde TEN')}</h1>
+          <h2>{t('Ihre Natur ruft Sie.')}</h2>
+          <p>{t('Willkommen bei Medicina Naturalis in Buchs SG. In meiner Praxis verbinde ich die Traditionelle Europäische Naturheilkunde (TEN) mit heutigen Arbeitsmethoden.')}</p>
+          <p>{t('Was beschäftigt Sie im Alltag? Wann machen sich Ihre Beschwerden bemerkbar? Im persönlichen Gespräch nehmen wir uns Zeit für diese Fragen und besprechen, welche Behandlung zu Ihnen passt.')}</p>
         </section>
         <section className="portrait">
           <img src={image('c34bcf48-7552-4fbc-ba7c-6e4ccac9047d/221119_Ilona_Retusche-5.jpg')} alt="Ilona Łypik" />
           <div>
-            <h2>Ich bin Ilona Łypik</h2>
-            <p>Als diplomierte Naturheilpraktikerin TEN begleite ich Sie auf Ihrem Weg zu mehr Wohlbefinden. Hier können Sie mich und meine Arbeitsweise kennenlernen.</p>
-            <Link to="/ueber-mich">Mehr über mich →</Link>
+            <h2>{t('Ich bin Ilona Łypik')}</h2>
+            <p>{t('Als diplomierte Naturheilpraktikerin TEN begleite ich Sie auf Ihrem Weg zu mehr Wohlbefinden. Hier können Sie mich und meine Arbeitsweise kennenlernen.')}</p>
+            <Link to="/ueber-mich">{t('Mehr über mich →')}</Link>
           </div>
         </section>
         <section id="angebot">
-          <h2>Angebot</h2>
+          <h2>{t('Angebot')}</h2>
           <div>
             {treatments.map(([title, slug, photo]) => (
               <Link key={slug} to={treatmentUrl(slug)}>
                 <img loading="lazy" src={image(photo)} alt="" />
-                {title}
+                {t(title)}
               </Link>
             ))}
           </div>
-          <Link className="booking" to="/termin-reservation">Termin buchen</Link>
+          <Link className="booking" to="/termin-reservation">{t('Termin buchen')}</Link>
         </section>
         <Gallery />
       </main>
