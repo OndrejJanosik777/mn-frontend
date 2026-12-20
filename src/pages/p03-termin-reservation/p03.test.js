@@ -23,6 +23,9 @@ test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', asy
   ] } });
   useRequestAppointmentMutation.mockReturnValue([request, { reset: jest.fn() }]);
   render(<Provider store={store}><Reservation /></Provider>);
+  const termsLink = screen.getByRole('link', { name: 'AGB lesen' });
+  expect(termsLink.href).toBe('https://medicina-naturalis.ch/agb');
+  expect(termsLink.target).toBe('_blank');
   expect(screen.queryByLabelText(/Mo,.*12:00 Uhr/)).toBeNull();
   fireEvent.click(screen.getByLabelText(/Mo,.*13:30 Uhr/));
   fireEvent.click(screen.getByText('Termin buchen'));

@@ -200,6 +200,30 @@
     svg { color: white; }
     &:hover:enabled { background: #234524; }
   }
+  .booking-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+
+    .book { margin: 0; }
+    .terms-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 0 22px;
+      border: 1px solid var(--green);
+      border-radius: 18px;
+      color: var(--green);
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      &:hover, &:focus-visible { background: #eff5eb; }
+      @media (max-width: 540px) { width: min(100%, 290px); box-sizing: border-box; }
+    }
+  }
   form { grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
   input { display: block; width: 100%; padding: 8px; }
   [role=status] { text-align: center; overflow-wrap: anywhere; }

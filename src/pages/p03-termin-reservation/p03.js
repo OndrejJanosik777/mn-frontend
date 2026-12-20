@@ -8,6 +8,7 @@ import './p03.scss';
 
 
 
+const termsUrl = 'https://medicina-naturalis.ch/agb';
 const months = 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');
 const descriptions = [
   'Wir besprechen Ihre Wünsche und planen gemeinsam die erste Behandlung.',
@@ -162,8 +163,13 @@ export default function P03_TERMIN_RESERVATION() {
             <div><dt><Icon type="date" />Datum</dt><dd>{slot?.label.split(' · ')[0] || '–'}</dd></div>
             <div><dt><Icon type="clock" />Uhrzeit</dt><dd>{slot?.label.split(' · ')[1] || '–'}</dd></div>
           </dl>
-          <button className="book" disabled={!service || !slot} aria-expanded={expanded}
-            onClick={() => dispatch(toggleForm())}><Icon type="date" />Termin buchen</button>
+          <div className="booking-actions">
+            <button className="book" disabled={!service || !slot} aria-expanded={expanded}
+              onClick={() => dispatch(toggleForm())}><Icon type="date" />Termin buchen</button>
+            <a className="terms-link" href={termsUrl} target="_blank" rel="noopener noreferrer">
+              AGB lesen <span aria-hidden="true">↗</span>
+            </a>
+          </div>
           {expanded && service && <>
           <form onSubmit={submit}>
             <label>Vorname<input name="first" value={first} onChange={handleNameChange} maxLength={79} autoComplete="given-name" required pattern=".*\S.*" /></label>
@@ -175,7 +181,7 @@ export default function P03_TERMIN_RESERVATION() {
             </label>
             <label className="confirmation">
               <input type="checkbox" name="termsAccepted" checked={termsAccepted} onChange={handleConfirmation} required />
-              <span>Ich akzeptiere die <a href="https://medicina-naturalis.ch/agb" target="_blank" rel="noopener noreferrer">Allgemeinen Geschäftsbedingungen (AGB)</a>.</span>
+              <span>Ich akzeptiere die <a href={termsUrl} target="_blank" rel="noopener noreferrer">Allgemeinen Geschäftsbedingungen (AGB)</a>.</span>
             </label>
             {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot.label}</p>}
             <button disabled={!slot || blocked(slot.day, slot.time)}>
