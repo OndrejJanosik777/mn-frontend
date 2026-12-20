@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Routes, Route } from 'react-router-dom';
+import { apiOrigin } from './app/apiOrigin';
 import { Provider } from 'react-redux';
 import store from './app/store/store.js';
 
@@ -19,25 +20,30 @@ import Admin from './pages/p06-admin/p06';
 // importing styles
 import './index.scss';
 
+const Router = apiOrigin ? HashRouter : BrowserRouter;
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   // <React.StrictMode>
   <Provider store={store}>
-    <BrowserRouter>
+    <Router>
       <C01_NAV_BAR />
       <Routes>
         <Route path="/" element={<P01_WELCOME />} />
-        <Route path="/playground" element={<P00_PLAYGROUND />} />
+        {process.env.NODE_ENV === 'development' && (
+          <Route path="/playground" element={<P00_PLAYGROUND />} />
+        )}
         <Route path="/welcome" element={<P01_WELCOME />} />
         <Route path="/about-me" element={<P02_ABOUT_ME />} />
         <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
         <Route path="/kontakt" element={<P04_CONTACT />} />
-        <Route path="/verwaltung" element={<Admin />} />
+        <Route path="/verwaltung" element={apiOrigin
+          ? <a href={apiOrigin + '/admin/'}>Zur Django-Verwaltung</a>
+          : <Admin />} />
         {treatments.map(([title, slug]) => (
           <Route key={slug} path={treatmentUrl(slug)} element={<TreatmentPage key={slug} slug={slug} title={title} />} />
         ))}
       </Routes>
-    </BrowserRouter>
+    </Router>
   </Provider>
 );
 

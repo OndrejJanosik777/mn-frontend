@@ -1,9 +1,10 @@
 import { groupHours } from '../openingHours';
+import { apiOrigin } from '../apiOrigin';
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const appointmentApi = createApi({
   reducerPath: 'appointments',
-  baseQuery: fetchBaseQuery({ baseUrl: '/api/' }),
+  baseQuery: fetchBaseQuery({ baseUrl: apiOrigin + '/api/' }),
   tagTypes: ['Schedule'],
   endpoints: builder => ({
     treatments: builder.query({

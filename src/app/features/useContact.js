@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { setStatus } from './contactSlice';
+import { apiOrigin } from '../apiOrigin';
 
 const notices = {
   sent: 'Vielen Dank! Ihre Nachricht wurde vom Mailserver angenommen.',
@@ -27,7 +28,7 @@ export default function useContact() {
     dispatch(setStatus('sending'));
     let result = 'error';
     try {
-      const response = await fetch('/api/contact', {
+      const response = await fetch(apiOrigin + '/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(fields),
