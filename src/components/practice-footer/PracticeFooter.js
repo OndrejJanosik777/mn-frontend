@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { apiOrigin } from '../../app/apiOrigin';
 import './PracticeFooter.scss';
 
 import { useHoursQuery } from '../../app/features/appointmentApi';
@@ -25,6 +26,7 @@ export default function PracticeFooter() {
           <a href="mailto:kontakt@medicina-naturalis.ch">kontakt@medicina-naturalis.ch</a><br />
           <a href="tel:+41786416327">+41 78 641 63 27</a>
           <Link className="contact-link" to="/kontakt">Kontaktformular →</Link>
+          <a className="admin-link" href={apiOrigin + '/admin/'}>Praxisverwaltung</a>
         </section>
       </footer>
   );

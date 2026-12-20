@@ -1,4 +1,14 @@
 .practice-footer {
+  .admin-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 4px 0;
+    font-size: 14px;
+    text-underline-offset: 3px;
+
+    &:hover, &:focus-visible { text-decoration-thickness: 2px; }
+  }
+
   .contact-link {
     display: block;
     width: fit-content;
