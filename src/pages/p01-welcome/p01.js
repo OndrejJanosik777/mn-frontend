@@ -42,7 +42,6 @@ export default function P01_WELCOME() {
     <div className="p01" lang="de-CH">
       <header>
         <img src={image('8541eab7-82bb-4ee7-855d-d4a30ef9142c/Logo+Ilona_Libelle_neg.png', 1000)} alt="Medicina Naturalis – Ilona Łypik" />
-        <a href="#angebot">Angebot ↓</a>
       </header>
       <main>
         <section className="intro">
