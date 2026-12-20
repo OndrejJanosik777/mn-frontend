@@ -1,6 +1,7 @@
 import { appointmentApi } from '../features/appointmentApi';
 import { configureStore } from '@reduxjs/toolkit';
 import contact from '../features/contactSlice';
+import cookieNotice from '../features/cookieNoticeSlice';
 import admin from '../features/adminSlice';
 import counterReducer from '../features/counterSlice';
 import apiReducer from '../features/apiSlice';
@@ -13,6 +14,7 @@ export default configureStore({
     reducer: {
         [appointmentApi.reducerPath]: appointmentApi.reducer,
         contact,
+        cookieNotice,
         admin,
         counter: counterReducer,
         api: apiReducer,

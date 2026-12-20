@@ -7,6 +7,7 @@ import store from './app/store/store.js';
 
 
 import C01_NAV_BAR from './components/c01-nav-bar/c01.js';
+import CookieNotice from './components/cookie-notice/CookieNotice';
 import reportWebVitals from './reportWebVitals';
 // impoting pages
 import TreatmentPage from './pages/p05-treatment/p05';
@@ -26,6 +27,7 @@ root.render(
   // <React.StrictMode>
   <Provider store={store}>
     <Router>
+      <CookieNotice />
       <C01_NAV_BAR />
       <Routes>
         <Route path="/" element={<P01_WELCOME />} />
