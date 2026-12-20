@@ -46,7 +46,10 @@ export default function P03_TERMIN_RESERVATION() {
   const { activeService, activeMoment } = useSelector(state => state.api);
   const dispatch = useDispatch();
   const { slot, expanded, first, last, reviewed } = useSelector(state => state.reservation);
-  useEffect(() => () => { dispatch(resetReservation()); }, [dispatch]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    return () => { dispatch(resetReservation()); };
+  }, [dispatch]);
   const service = services.find(([id]) => id === activeService);
   const rows = appointmentRows(service ? service[2] : 45);
   const monday = activeMoment.clone().startOf('isoWeek');

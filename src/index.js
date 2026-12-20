@@ -8,7 +8,8 @@ import store from './app/store/store.js';
 import C01_NAV_BAR from './components/c01-nav-bar/c01.js';
 import reportWebVitals from './reportWebVitals';
 // impoting pages
-import P00_PLAYGROUND from './pages/p00-playground/p00.js';
+import TreatmentPage from './pages/p05-treatment/p05';
+import { treatments, treatmentUrl } from './app/treatments';
 import P01_WELCOME from './pages/p01-welcome/p01.js';
 import P02_ABOUT_ME from './pages/p02-about-me/p02.js';
 import P03_TERMIN_RESERVATION from './pages/p03-termin-reservation/p03.js';
@@ -23,11 +24,14 @@ root.render(
     <BrowserRouter>
       <C01_NAV_BAR />
       <Routes>
-        <Route path="/" element={<P00_PLAYGROUND />} />
+        <Route path="/" element={<P01_WELCOME />} />
         <Route path="/welcome" element={<P01_WELCOME />} />
         <Route path="/about-me" element={<P02_ABOUT_ME />} />
         <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
         <Route path="/kontakt" element={<P04_CONTACT />} />
+        {treatments.map(([title, slug]) => (
+          <Route key={slug} path={treatmentUrl(slug)} element={<TreatmentPage key={slug} slug={slug} title={title} />} />
+        ))}
       </Routes>
     </BrowserRouter>
   </Provider>

@@ -1,0 +1,39 @@
+import React from 'react';
+import { render, fireEvent, screen, within } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import { treatments, treatmentUrl } from '../../app/treatments';
+import api from '../../app/features/apiSlice';
+
+global.TextEncoder = require('util').TextEncoder;
+// CRA's Jest resolver cannot load the react-router/dom subpath.
+jest.mock('react-router-dom', () => jest.requireActual('react-router'));
+const { MemoryRouter, Routes, Route } = require('react-router-dom');
+const Nav = require('../../components/c01-nav-bar/c01').default;
+const TreatmentPage = require('./p05').default;
+
+beforeEach(() => jest.spyOn(window, 'scrollTo').mockImplementation(() => {}));
+afterEach(() => jest.restoreAllMocks());
+
+test.each(treatments)('%s ist über das Menü erreichbar', (title, slug) => {
+  const store = configureStore({ reducer: { api }, middleware: get => get({ serializableCheck: false }) });
+  render(
+    <Provider store={store}>
+      <MemoryRouter>
+        <Nav />
+        <Routes>
+          <Route path="/" element={<div />} />
+          <Route path={treatmentUrl(slug)} element={<TreatmentPage slug={slug} title={title} />} />
+          <Route path="/termin-reservation" element={<h1>Reservierung</h1>} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
+  );
+  fireEvent.click(screen.getByText('Angebot'));
+  fireEvent.click(screen.getByRole('link', { name: title }));
+  const main = within(screen.getByRole('main'));
+  expect(main.getByRole('heading', { level: 1 }).textContent).toBeTruthy();
+  fireEvent.click(main.getAllByRole('link', { name: /Termin buchen/ })[0]);
+  expect(screen.getByText('Reservierung')).toBeTruthy();
+  expect(store.getState().api.activeService).toBeGreaterThan(0);
+});
