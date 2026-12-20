@@ -41,6 +41,18 @@
 .p02 ul { padding-left: 1.2em; }
 .p02 li { margin-bottom: 10px; }
 .p02 a { color: #086508; overflow-wrap: anywhere; }
+.p02 .emr-profile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 220px);
+  gap: 8px;
+  text-underline-offset: 3px;
+
+  img { height: auto; }
+  &:hover { text-decoration-thickness: 2px; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+}
 @media (max-width: 760px) {
   .p02 .profile { grid-template-columns: minmax(0, 1fr); }
   .p02 img { max-width: 380px; justify-self: center; }

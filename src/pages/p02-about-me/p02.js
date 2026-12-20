@@ -24,7 +24,10 @@ export default function P02_ABOUT_ME() {
             </ul>
             <h3>EMR-Zertifikat</h3>
             <p>Ich bin beim ErfahrungsMedizinischen Register (EMR) registriert. Bitte klären Sie vor dem ersten Termin mit Ihrer Zusatzversicherung, ob sie sich an den Behandlungskosten beteiligt.</p>
-            <a href="https://emr.ch/therapeut/ilona.lypik">Mein EMR-Profil →</a>
+            <a className="emr-profile" href="https://emr.ch/therapeut/ilona.lypik" target="_blank" rel="noopener noreferrer">
+              <img src="https://images.squarespace-cdn.com/content/v1/635b8cb652d4e8330241b8e6/d9b08b32-bf61-458d-acce-ef96e1f21ac1/1659620719.png?format=300w" width="300" height="135" loading="lazy" alt="" />
+              <span>Mein EMR-Profil ↗</span>
+            </a>
           </section>
         </div>
       </main>
