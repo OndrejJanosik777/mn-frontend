@@ -95,7 +95,7 @@ export default function Admin() {
 
   function cancel(row) {
     if (window.confirm('Termin von ' + row.name + ' am ' + moment(row.day).format('DD.MM.YYYY') + ' um ' + row.time + ' stornieren?')) {
-      load(week, { path: '/' + row.id + '/cancel', method: 'POST', body: { version: row.version } });
+      load(monday(row.day), { path: '/' + row.id + '/cancel', method: 'POST', body: { version: row.version } });
     }
   }
 
@@ -164,7 +164,7 @@ export default function Admin() {
               </article>
             ))}
           </>}
-          <p>Prüfen Sie nach dem Speichern den E-Mail-Status. Im <a href="/admin/appointments/appointment/">Django Admin</a> können Sie den Versand erneut versuchen. Bei Stornierungen informieren Sie die Kundschaft bitte selbst.</p>
+          <p>Bei der Stornierung eines zukünftigen Termins erhält die Kundschaft automatisch eine E-Mail. Prüfen Sie nach dem Speichern den E-Mail-Status. Im <a href="/admin/appointments/appointment/">Django Admin</a> können Sie den Versand erneut versuchen.</p>
         </fieldset>
       )}
     </main>
