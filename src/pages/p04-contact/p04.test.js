@@ -23,6 +23,7 @@ test('Kontaktformular verlangt Name, gültige Adresse, Nachricht und beide Best�
   fill('Ihre Nachricht', 'Wann ist die Praxis geöffnet?');
   expect(form.checkValidity()).toBe(false);
   const privacy = screen.getByRole('checkbox', { name: /Datenschutzerklärung/ });
+  expect(screen.getByRole('link', { name: 'Datenschutzerklärung' })).toHaveAttribute('href', '#/datenschutz');
   const terms = screen.getByRole('checkbox', { name: /AGB/ });
   expect(screen.getByRole('link', { name: 'AGB lesen' })).toHaveAttribute('href', '#/agb');
   expect(screen.getByRole('link', { name: /Geschäftsbedingungen/ })).toHaveAttribute('href', '#/agb');

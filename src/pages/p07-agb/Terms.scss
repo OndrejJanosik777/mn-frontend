@@ -11,4 +11,6 @@
   h2 { margin: 0 0 10px; font-size: 21px; }
   section { border-top: 1px solid #cedfc8; padding: 24px 0; }
   p { margin: 0; line-height: 1.7; white-space: pre-line; }
+  p + p { margin-top: 12px; }
+  a { color: #086508; text-underline-offset: 3px; }
 }

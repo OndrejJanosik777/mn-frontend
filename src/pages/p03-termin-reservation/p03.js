@@ -178,7 +178,7 @@ export default function P03_TERMIN_RESERVATION() {
             <label>E-Mail<input type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={handleNameChange} /></label>
             <label className="confirmation">
               <input type="checkbox" name="privacyRead" checked={privacyRead} onChange={handleConfirmation} required />
-              <span>Ich habe die <a href="https://medicina-naturalis.ch/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> gelesen.</span>
+              <span>Ich habe die <Link to="/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</Link> gelesen.</span>
             </label>
             <label className="confirmation">
               <input type="checkbox" name="termsAccepted" checked={termsAccepted} onChange={handleConfirmation} required />

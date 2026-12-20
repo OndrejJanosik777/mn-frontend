@@ -33,7 +33,7 @@ export default function P04_CONTACT() {
         </label>
         <label className="confirmation">
           <input type="checkbox" required disabled={sending} />
-          <span>Ich habe die <a href="https://medicina-naturalis.ch/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> gelesen.</span>
+          <span>Ich habe die <Link to="/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</Link> gelesen.</span>
         </label>
         <label className="confirmation">
           <input type="checkbox" required disabled={sending} />

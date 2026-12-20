@@ -35,6 +35,7 @@ test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', asy
     fireEvent.change(screen.getByLabelText(field), { target: { value } });
   }
   const privacy = screen.getByRole('checkbox', { name: /Datenschutzerklärung/ });
+  expect(screen.getByRole('link', { name: 'Datenschutzerklärung' })).toHaveAttribute('href', '#/datenschutz');
   const terms = screen.getByRole('checkbox', { name: /AGB/ });
   expect(privacy.checked).toBe(false);
   expect(terms.checked).toBe(false);

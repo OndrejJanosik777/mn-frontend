@@ -19,6 +19,7 @@ import P03_TERMIN_RESERVATION from './pages/p03-termin-reservation/p03.js';
 import P04_CONTACT from './pages/p04-contact/p04.js';
 import Admin from './pages/p06-admin/p06';
 import Terms from './pages/p07-agb/Terms';
+import Privacy from './pages/p08-privacy/Privacy';
 // importing styles
 import './index.scss';
 
@@ -40,6 +41,7 @@ root.render(
         <Route path="/termin-reservation" element={<P03_TERMIN_RESERVATION />} />
         <Route path="/kontakt" element={<P04_CONTACT />} />
         <Route path="/agb" element={<Terms />} />
+        <Route path="/datenschutz" element={<Privacy />} />
         <Route path="/verwaltung" element={apiOrigin
           ? <a href={apiOrigin + '/admin/'}>Zur Django-Verwaltung</a>
           : <Admin />} />
