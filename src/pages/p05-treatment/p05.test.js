@@ -20,6 +20,13 @@ const TreatmentPage = require('./p05').default;
 beforeEach(() => jest.spyOn(window, 'scrollTo').mockImplementation(() => {}));
 afterEach(() => jest.restoreAllMocks());
 
+test('Hauptnavigation zeigt deutsche Seitennamen', () => {
+  render(<MemoryRouter><Nav /></MemoryRouter>);
+  expect(screen.getByRole('link', { name: 'Startseite' })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: 'Über mich' })).toHaveAttribute('href', '/ueber-mich');
+  expect(screen.getByRole('link', { name: 'Termin buchen' })).toHaveAttribute('href', '/termin-reservation');
+});
+
 test.each(treatments)('%s ist über das Menü erreichbar', (title, slug) => {
   const store = configureStore({ reducer: { api }, middleware: get => get({ serializableCheck: false }) });
   render(

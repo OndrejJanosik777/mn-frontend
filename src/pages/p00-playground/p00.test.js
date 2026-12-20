@@ -11,7 +11,7 @@ test('nur der Testbutton sendet und verhindert Doppelklicks', async () => {
   global.fetch = jest.fn().mockResolvedValue({ status: 204 });
   try {
     render(<Provider store={configureStore({ reducer: { counter, contact } })}><Playground /></Provider>);
-    fireEvent.click(screen.getByText('Add'));
+    fireEvent.click(screen.getByText('Erhöhen'));
     expect(global.fetch).not.toHaveBeenCalled();
     const button = screen.getByRole('button', { name: 'Test-E-Mail senden' });
     fireEvent.click(button);

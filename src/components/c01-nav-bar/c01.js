@@ -32,7 +32,7 @@ export default function C01_NAV_BAR() {
         <path d="M12 20Q5 13 12 3Q19 13 12 20ZM10 20Q3 18 3 7L8 10M14 20Q21 18 21 7L16 10M4 13L1 14Q4 21 10 21M20 13L23 14Q20 21 14 21" />
       </svg>
       <div>
-        <NavLink to="/welcome">Welcome</NavLink>
+        <NavLink to="/">Startseite</NavLink>
         <details ref={menu} onKeyDown={handleEscape}>
           <summary>Angebot</summary>
           <ul>
@@ -43,8 +43,8 @@ export default function C01_NAV_BAR() {
             ))}
           </ul>
         </details>
-        <NavLink to="/about-me">About me</NavLink>
-        <NavLink to="/termin-reservation">Termin Reservation</NavLink>
+        <NavLink to="/ueber-mich">Über mich</NavLink>
+        <NavLink to="/termin-reservation">Termin buchen</NavLink>
       </div>
     </nav>
   );

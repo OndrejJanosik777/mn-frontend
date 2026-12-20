@@ -55,7 +55,7 @@ export default function P01_WELCOME() {
           <div>
             <h2>Ich bin Ilona Łypik</h2>
             <p>Als diplomierte Naturheilpraktikerin TEN begleite ich Sie auf Ihrem Weg zu mehr Wohlbefinden. Hier können Sie mich und meine Arbeitsweise kennenlernen.</p>
-            <Link to="/about-me">Mehr über mich →</Link>
+            <Link to="/ueber-mich">Mehr über mich →</Link>
           </div>
         </section>
         <section id="angebot">

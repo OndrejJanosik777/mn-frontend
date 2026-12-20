@@ -15,7 +15,7 @@ const labels = { pending: 'Angefragt', confirmed: 'Bestätigt', cancelled: 'Stor
 const monday = date => moment(date).startOf('isoWeek').format('YYYY-MM-DD');
 const errors = {
   400: 'Bitte prüfen Sie die Eingaben, Öffnungszeiten und Behandlungsdauer. Der Termin muss in der Zukunft liegen.',
-  403: 'Bitte mit einem Django-Superuser anmelden.',
+  403: 'Bitte melden Sie sich mit einem Konto mit vollständigen Verwaltungsrechten an.',
   409: 'Die Zeit ist belegt oder der Eintrag wurde geändert. Bitte aktualisieren Sie die Liste.',
   429: 'Zu viele Versuche. Bitte warten Sie 15 Minuten.',
   503: 'Der Zugang zur Verwaltung ist noch nicht eingerichtet.',
@@ -81,7 +81,7 @@ export default function Admin() {
       if (!response.ok) throw new Error();
       change({ notice: 'Sie sind abgemeldet.' });
     } catch {
-      change({ notice: 'Abmeldung nicht bestätigt. Bitte im Django Admin abmelden.' });
+      change({ notice: 'Abmeldung nicht bestätigt. Bitte melden Sie sich in der Praxisverwaltung ab.' });
     }
   }
 
@@ -110,7 +110,7 @@ export default function Admin() {
       <p role="status">{notice}</p>
       {!rows ? (
         loading ? <p>Termine werden geladen …</p> :
-          <a className="admin-login" href="/admin/login/?next=/verwaltung">Mit Django anmelden →</a>
+          <a className="admin-login" href="/admin/login/?next=/verwaltung">Zur Anmeldung →</a>
       ) : (
         <fieldset disabled={loading}>
           {isError && <p role="alert">Die Behandlungen konnten nicht geladen werden.</p>}
@@ -164,7 +164,7 @@ export default function Admin() {
               </article>
             ))}
           </>}
-          <p>Bei der Stornierung eines zukünftigen Termins erhält die Kundschaft automatisch eine E-Mail. Prüfen Sie nach dem Speichern den E-Mail-Status. Im <a href="/admin/appointments/appointment/">Django Admin</a> können Sie den Versand erneut versuchen.</p>
+          <p>Bei der Stornierung eines zukünftigen Termins erhält die Kundschaft automatisch eine E-Mail. Prüfen Sie nach dem Speichern den E-Mail-Status. In der <a href="/admin/appointments/appointment/">Praxisverwaltung</a> können Sie den Versand erneut versuchen.</p>
         </fieldset>
       )}
     </main>

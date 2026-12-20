@@ -97,10 +97,10 @@ export default function P03_TERMIN_RESERVATION() {
 
 
   return (
-    <div className="p03" lang="de">
+    <div className="p03" lang="de-CH">
       <header>
         <Icon />
-        <div><h1>Termin Reservation</h1>Wählen Sie Ihre Behandlung, Datum und Uhrzeit.</div>
+        <div><h1>Terminreservation</h1>Wählen Sie die Behandlung, das Datum und die Uhrzeit.</div>
       </header>
       <main>
         <fieldset disabled={isLoading}>
