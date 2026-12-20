@@ -29,11 +29,24 @@ test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', asy
   for (const [field, value] of [['Vorname','Test'],['Nachname','Person'],['E-Mail','test@example.org']]) {
     fireEvent.change(screen.getByLabelText(field), { target: { value } });
   }
+  const privacy = screen.getByRole('checkbox', { name: /Datenschutzerklärung/ });
+  const terms = screen.getByRole('checkbox', { name: /AGB/ });
+  expect(privacy.checked).toBe(false);
+  expect(terms.checked).toBe(false);
+  fireEvent.click(privacy);
+  fireEvent.click(screen.getByText(/Termin prüfen/));
+  expect(screen.queryByText('Anfrage absenden')).toBeNull();
+  fireEvent.click(terms);
+  fireEvent.click(screen.getByText(/Termin prüfen/));
+  fireEvent.click(privacy);
+  expect(screen.queryByText('Anfrage absenden')).toBeNull();
+  fireEvent.click(privacy);
   fireEvent.click(screen.getByText(/Termin prüfen/));
   expect(request).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText('Anfrage absenden'));
   await screen.findByRole('button', { name: 'Termin buchen', expanded: false });
   expect(request).toHaveBeenCalledWith({
+    privacyRead: true, termsAccepted: true,
     day: '2035-01-01', time: '13:30', service: 2, name: 'Test Person', email: 'test@example.org',
   });
   jest.restoreAllMocks();

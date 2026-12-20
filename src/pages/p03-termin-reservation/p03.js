@@ -1,6 +1,6 @@
 import { useTreatmentsQuery, useHoursQuery, useBusyQuery, useRequestAppointmentMutation } from '../../app/features/appointmentApi';
 import React, { useEffect } from 'react';
-import { selectSlot, toggleForm, changeName, reviewReservation, resetReservation } from '../../app/features/reservationSlice';
+import { selectSlot, toggleForm, changeName, changeConfirmation, reviewReservation, resetReservation } from '../../app/features/reservationSlice';
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveService, setActiveMoment, setActiveKW } from '../../app/features/apiSlice.js';
 import { appointmentRows, formatTime } from '../../app/openingHours';
@@ -37,7 +37,7 @@ function formatDate(date) {
 export default function P03_TERMIN_RESERVATION() {
   const { activeService, activeMoment } = useSelector(state => state.api);
   const dispatch = useDispatch();
-  const { slot, expanded, first, last, email, reviewed } = useSelector(state => state.reservation);
+  const { slot, expanded, first, last, email, reviewed, privacyRead, termsAccepted } = useSelector(state => state.reservation);
   useEffect(() => {
     window.scrollTo(0, 0);
     return () => { dispatch(resetReservation()); };
@@ -64,7 +64,7 @@ export default function P03_TERMIN_RESERVATION() {
 
   async function submit(event) {
     event.preventDefault();
-    if (!service || isLoading || !slot || blocked(slot.day, slot.time)) return;
+    if (!privacyRead || !termsAccepted || !service || isLoading || !slot || blocked(slot.day, slot.time)) return;
     if (!reviewed) {
       dispatch(reviewReservation());
       return;
@@ -72,6 +72,7 @@ export default function P03_TERMIN_RESERVATION() {
     const result = await request({
       service: activeService, day: slot.day, time: slot.time,
       name: first.trim() + ' ' + last.trim(), email: email.trim(),
+      privacyRead, termsAccepted,
     });
     if (!result.error) dispatch(resetReservation());
   }
@@ -81,6 +82,10 @@ export default function P03_TERMIN_RESERVATION() {
     const next = activeMoment.clone().add(offset, 'week');
     dispatch(setActiveMoment(next));
     dispatch(setActiveKW(next.format('WW')));
+  }
+
+  function handleConfirmation({ target: { name, checked } }) {
+    dispatch(changeConfirmation({ name, checked }));
   }
 
   function handleNameChange(event) {
@@ -164,6 +169,14 @@ export default function P03_TERMIN_RESERVATION() {
             <label>Vorname<input name="first" value={first} onChange={handleNameChange} maxLength={79} autoComplete="given-name" required pattern=".*\S.*" /></label>
             <label>Nachname<input name="last" value={last} onChange={handleNameChange} maxLength={79} autoComplete="family-name" required pattern=".*\S.*" /></label>
             <label>E-Mail<input type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={handleNameChange} /></label>
+            <label className="confirmation">
+              <input type="checkbox" name="privacyRead" checked={privacyRead} onChange={handleConfirmation} required />
+              <span>Ich habe die <a href="https://medicina-naturalis.ch/datenschutz" target="_blank" rel="noopener noreferrer">Datenschutzerklärung</a> gelesen.</span>
+            </label>
+            <label className="confirmation">
+              <input type="checkbox" name="termsAccepted" checked={termsAccepted} onChange={handleConfirmation} required />
+              <span>Ich akzeptiere die <a href="https://medicina-naturalis.ch/agb" target="_blank" rel="noopener noreferrer">Allgemeinen Geschäftsbedingungen (AGB)</a>.</span>
+            </label>
             {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot.label}</p>}
             <button disabled={!slot || blocked(slot.day, slot.time)}>
               {isLoading ? 'Wird gespeichert …' : reviewed ? 'Anfrage absenden' : 'Termin prüfen →'}

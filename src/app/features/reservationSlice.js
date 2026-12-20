@@ -1,7 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { setActiveMoment, setActiveService } from './apiSlice';
 
-const emptyForm = { expanded: false, first: '', last: '', email: '', reviewed: false };
+const confirmations = { privacyRead: false, termsAccepted: false };
+const emptyForm = { expanded: false, first: '', last: '', email: '', reviewed: false, ...confirmations };
 const initialState = { slot: null, ...emptyForm };
 
 const reservationSlice = createSlice({
@@ -9,6 +10,7 @@ const reservationSlice = createSlice({
   initialState,
   reducers: {
     selectSlot(state, action) {
+      Object.assign(state, confirmations);
       state.slot = action.payload;
       state.reviewed = false;
     },
@@ -21,6 +23,11 @@ const reservationSlice = createSlice({
       state[name] = value;
       state.reviewed = false;
     },
+    changeConfirmation(state, { payload: { name, checked } }) {
+      if (name !== 'privacyRead' && name !== 'termsAccepted') return;
+      state[name] = checked;
+      state.reviewed = false;
+    },
     reviewReservation(state) {
       state.reviewed = true;
     },
@@ -30,6 +37,7 @@ const reservationSlice = createSlice({
     builder
       .addCase(setActiveMoment, () => initialState)
       .addCase(setActiveService, state => {
+        Object.assign(state, confirmations);
         state.slot = null;
         state.expanded = false;
         state.reviewed = false;
@@ -37,5 +45,5 @@ const reservationSlice = createSlice({
   },
 });
 
-export const { selectSlot, toggleForm, changeName, reviewReservation, resetReservation } = reservationSlice.actions;
+export const { selectSlot, toggleForm, changeName, changeConfirmation, reviewReservation, resetReservation } = reservationSlice.actions;
 export default reservationSlice.reducer;

@@ -233,3 +233,25 @@
   min-width: 0;
 }
 .p03 form > :is(button, p) { grid-column: 1 / -1; }
+
+.p03 form .confirmation {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 5px 0;
+  line-height: 1.5;
+  cursor: pointer;
+
+  input {
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
+    min-height: 0;
+    margin: 2px 0 0;
+    padding: 0;
+    accent-color: #234524;
+  }
+
+  a { color: #234524; text-underline-offset: 3px; }
+}
