@@ -5,6 +5,11 @@ import { configureStore } from '@reduxjs/toolkit';
 import { treatments, treatmentUrl } from '../../app/treatments';
 import api from '../../app/features/apiSlice';
 
+jest.mock('../../app/features/appointmentApi', () => ({
+  useTreatmentsQuery: () => ({ data: require('../../app/services.json') }),
+  useHoursQuery: () => ({ data: [] }),
+}));
+
 global.TextEncoder = require('util').TextEncoder;
 // CRA's Jest resolver cannot load the react-router/dom subpath.
 jest.mock('react-router-dom', () => jest.requireActual('react-router'));

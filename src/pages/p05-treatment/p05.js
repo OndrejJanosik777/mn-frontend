@@ -1,3 +1,4 @@
+import { useTreatmentsQuery } from '../../app/features/appointmentApi';
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -9,6 +10,8 @@ import './p05.scss';
 export default function TreatmentPage({ slug, title }) {
   const dispatch = useDispatch();
   const info = descriptions[slug];
+  const { data: services = [] } = useTreatmentsQuery(undefined, { refetchOnMountOrArgChange: true });
+  const choices = services.filter(([id]) => info.booking.some(([serviceId]) => id === serviceId));
   const diagnostic = slug === 'naturheilkundliche-diagnostik';
   const photo = number => require('./images/' + slug + '-' + number + '.webp');
 
@@ -43,7 +46,8 @@ export default function TreatmentPage({ slug, title }) {
             <p>{info.method}</p>
             <h3>{diagnostic ? 'Was erwartet Sie beim ersten Termin?' : 'Mögliche Anliegen'}</h3>
             <ul>{info.topics.map(topic => <li key={topic}>{topic}</li>)}</ul>
-            {info.booking.map(([id, minutes]) => (
+            {!choices.length && <Link to="/termin-reservation">Zur Terminreservation →</Link>}
+            {choices.map(([id, , minutes]) => (
               <Link key={id} to="/termin-reservation" onClick={() => dispatch(setActiveService(id))}>
                 {minutes} Min. · Termin buchen →
               </Link>

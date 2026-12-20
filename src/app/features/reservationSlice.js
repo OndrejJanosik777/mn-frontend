@@ -1,8 +1,8 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { setActiveMoment, setActiveService } from './apiSlice';
 
-const emptyForm = { expanded: false, first: '', last: '', reviewed: false };
-const initialState = { slot: '', ...emptyForm };
+const emptyForm = { expanded: false, first: '', last: '', email: '', reviewed: false };
+const initialState = { slot: null, ...emptyForm };
 
 const reservationSlice = createSlice({
   name: 'reservation',
@@ -17,7 +17,7 @@ const reservationSlice = createSlice({
       else state.expanded = true;
     },
     changeName(state, { payload: { name, value } }) {
-      if (name !== 'first' && name !== 'last') return;
+      if (name !== 'first' && name !== 'last' && name !== 'email') return;
       state[name] = value;
       state.reviewed = false;
     },
@@ -30,7 +30,7 @@ const reservationSlice = createSlice({
     builder
       .addCase(setActiveMoment, () => initialState)
       .addCase(setActiveService, state => {
-        state.slot = '';
+        state.slot = null;
         state.expanded = false;
         state.reviewed = false;
       });

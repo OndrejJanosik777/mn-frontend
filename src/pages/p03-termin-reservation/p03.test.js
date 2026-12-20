@@ -1,0 +1,40 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { configureStore } from '@reduxjs/toolkit';
+import { Provider } from 'react-redux';
+import moment from 'moment';
+import reservation from '../../app/features/reservationSlice';
+import { useBusyQuery, useRequestAppointmentMutation } from '../../app/features/appointmentApi';
+import Reservation from './p03';
+
+jest.mock('../../app/features/appointmentApi', () => ({
+  useTreatmentsQuery: () => ({ data: [[2, 'Klassische Massage', 60]] }),
+  useHoursQuery: () => ({ data: [['Montag', [[720, 1230]], 0]] }),
+  useBusyQuery: jest.fn(), useRequestAppointmentMutation: jest.fn(),
+}));
+
+test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', async () => {
+  jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const api = { activeService: 2, activeMoment: moment('2035-01-01') };
+  const store = configureStore({ reducer: { reservation, api: () => api }, middleware: get => get({ serializableCheck: false }) });
+  const request = jest.fn().mockResolvedValue({ data: 'Created' });
+  useBusyQuery.mockReturnValue({ currentData: { now: '2034-12-31 12:00', busy: [
+    { day: '2035-01-01', time: '12:30', finish: '13:30' },
+  ] } });
+  useRequestAppointmentMutation.mockReturnValue([request, { reset: jest.fn() }]);
+  render(<Provider store={store}><Reservation /></Provider>);
+  expect(screen.queryByLabelText(/Mo,.*12:00 Uhr/)).toBeNull();
+  fireEvent.click(screen.getByLabelText(/Mo,.*13:30 Uhr/));
+  fireEvent.click(screen.getByText('Termin buchen'));
+  for (const [field, value] of [['Vorname','Test'],['Nachname','Person'],['E-Mail','test@example.org']]) {
+    fireEvent.change(screen.getByLabelText(field), { target: { value } });
+  }
+  fireEvent.click(screen.getByText(/Termin prüfen/));
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('Anfrage absenden'));
+  await screen.findByRole('button', { name: 'Termin buchen', expanded: false });
+  expect(request).toHaveBeenCalledWith({
+    day: '2035-01-01', time: '13:30', service: 2, name: 'Test Person', email: 'test@example.org',
+  });
+  jest.restoreAllMocks();
+});

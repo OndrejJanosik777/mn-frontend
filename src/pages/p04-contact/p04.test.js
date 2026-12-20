@@ -28,14 +28,31 @@ test('Nachricht bleibt bei Fehler erhalten und wird nach Annahme geleert', async
   global.fetch = jest.fn().mockResolvedValueOnce({ status: 503 }).mockResolvedValueOnce({ status: 204 });
   try {
     render(<Provider store={configureStore({ reducer: { contact } })}><Contact /></Provider>);
-    const form = screen.getByRole('button', { name: 'Senden' }).form;
+    const button = screen.getByRole('button', { name: 'Senden' });
+    const name = screen.getByLabelText('Ihr Name');
+    const email = screen.getByLabelText('Ihre E-Mail-Adresse');
     const message = screen.getByLabelText('Ihre Nachricht');
+    fireEvent.change(name, { target: { value: 'Anna Beispiel' } });
+    fireEvent.change(email, { target: { value: 'anna@example.org' } });
     fireEvent.change(message, { target: { value: 'Hallo!' } });
-    fireEvent.submit(form);
+    fireEvent.click(button);
+    expect(button.disabled).toBe(true);
+    fireEvent.click(button);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const [url, request] = global.fetch.mock.calls[0];
+    expect(url).toBe('/api/contact');
+    expect(request.method).toBe('POST');
+    expect(JSON.parse(request.body)).toEqual({
+      name: 'Anna Beispiel', email: 'anna@example.org', message: 'Hallo!',
+    });
     await screen.findByText(/noch nicht eingerichtet/);
+    expect(name.value).toBe('Anna Beispiel');
+    expect(email.value).toBe('anna@example.org');
     expect(message.value).toBe('Hallo!');
-    fireEvent.submit(form);
+    fireEvent.click(button);
     await screen.findByText(/angenommen/);
+    expect(name.value).toBe('');
+    expect(email.value).toBe('');
     expect(message.value).toBe('');
   } finally {
     global.fetch = previous;

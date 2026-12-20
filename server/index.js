@@ -1,9 +1,11 @@
+const registerDjango = require('./django');
 const path = require('node:path');
 const express = require('express');
 const registerContact = require('./contact');
 
 const app = express();
 registerContact(app);
+registerDjango(app);
 const build = path.resolve(__dirname, '../build');
 app.use(express.static(build));
 app.get('*', (req, res) => res.sendFile(path.join(build, 'index.html')));

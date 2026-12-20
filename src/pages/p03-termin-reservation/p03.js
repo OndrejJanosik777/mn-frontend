@@ -1,20 +1,12 @@
+import { useTreatmentsQuery, useHoursQuery, useBusyQuery, useRequestAppointmentMutation } from '../../app/features/appointmentApi';
 import React, { useEffect } from 'react';
 import { selectSlot, toggleForm, changeName, reviewReservation, resetReservation } from '../../app/features/reservationSlice';
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveService, setActiveMoment, setActiveKW } from '../../app/features/apiSlice.js';
-import { appointmentRows, openingHours } from '../../app/openingHours';
+import { appointmentRows, formatTime } from '../../app/openingHours';
 import './p03.scss';
 
-const services = [
-  [1, 'Erstkonsultation', 45],
-  [2, 'Klassische Massage', 60],
-  [3, 'Klassische Massage', 90],
-  [4, 'Klassische Fussreflexzonen-Massage', 60],
-  [5, 'Reflektorische Lymphdrainage', 60],
-  [6, 'Psychozonen-Massage am Fuss', 60],
-  [7, 'Pränatale Metamorphose', 60],
-  [8, 'Energiebehandlung', 90],
-];
+
 
 const months = 'Jan Feb Mär Apr Mai Jun Jul Aug Sep Okt Nov Dez'.split(' ');
 const descriptions = [
@@ -45,17 +37,47 @@ function formatDate(date) {
 export default function P03_TERMIN_RESERVATION() {
   const { activeService, activeMoment } = useSelector(state => state.api);
   const dispatch = useDispatch();
-  const { slot, expanded, first, last, reviewed } = useSelector(state => state.reservation);
+  const { slot, expanded, first, last, email, reviewed } = useSelector(state => state.reservation);
   useEffect(() => {
     window.scrollTo(0, 0);
     return () => { dispatch(resetReservation()); };
   }, [dispatch]);
+  const catalog = useTreatmentsQuery(undefined, { refetchOnMountOrArgChange: true });
+  const hours = useHoursQuery(undefined, { refetchOnMountOrArgChange: true });
+  const services = catalog.data || [];
+  const openingHours = hours.data || [];
   const service = services.find(([id]) => id === activeService);
-  const rows = appointmentRows(service ? service[2] : 45);
+  const rows = appointmentRows(service ? service[2] : 45, openingHours);
   const monday = activeMoment.clone().startOf('isoWeek');
-  const friday = monday.clone().add(4, 'days');
+  const lastDay = monday.clone().add(openingHours.at(-1)?.[2] ?? 4, 'days');
+
+  const { currentData: schedule, isError, refetch } = useBusyQuery(monday.format('YYYY-MM-DD'), {
+    pollingInterval: 30000, refetchOnMountOrArgChange: true,
+  });
+  const [request, { isLoading, error, isSuccess, reset }] = useRequestAppointmentMutation();
+
+  function blocked(day, time) {
+    if (!schedule || isError || catalog.isError || hours.isError || day + ' ' + time <= schedule.now) return true;
+    const finish = formatTime(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + (service?.[2] || 45));
+    return schedule.busy.some(item => item.day === day && item.time < finish && item.finish > time);
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!service || isLoading || !slot || blocked(slot.day, slot.time)) return;
+    if (!reviewed) {
+      dispatch(reviewReservation());
+      return;
+    }
+    const result = await request({
+      service: activeService, day: slot.day, time: slot.time,
+      name: first.trim() + ' ' + last.trim(), email: email.trim(),
+    });
+    if (!result.error) dispatch(resetReservation());
+  }
 
   function changeWeek(offset) {
+    reset();
     const next = activeMoment.clone().add(offset, 'week');
     dispatch(setActiveMoment(next));
     dispatch(setActiveKW(next.format('WW')));
@@ -66,10 +88,6 @@ export default function P03_TERMIN_RESERVATION() {
     dispatch(changeName({ name, value }));
   }
 
-  function review(event) {
-    event.preventDefault();
-    dispatch(reviewReservation());
-  }
 
   return (
     <div className="p03" lang="de">
@@ -78,12 +96,15 @@ export default function P03_TERMIN_RESERVATION() {
         <div><h1>Termin Reservation</h1>Wählen Sie Ihre Behandlung, Datum und Uhrzeit.</div>
       </header>
       <main>
+        <fieldset disabled={isLoading}>
         <section>
           <h2><span>1</span>Behandlung auswählen</h2>
+          {(catalog.isLoading || hours.isLoading) && <p>Praxisdaten werden geladen …</p>}
+          {(catalog.isError || hours.isError) && <p role="alert">Praxisdaten konnten nicht geladen werden. <button onClick={() => { catalog.refetch(); hours.refetch(); }}>Erneut laden</button></p>}
           <div className="choices"><div>
           {services.map(([id, name, minutes]) => (
             <button key={id} className="service" aria-pressed={activeService === id}
-              onClick={() => { if (id !== activeService) dispatch(setActiveService(id)); }}>
+              onClick={() => { if (id !== activeService) { reset(); dispatch(setActiveService(id)); } }}>
               {name}<strong>{minutes} min</strong>
             </button>
           ))}
@@ -91,7 +112,7 @@ export default function P03_TERMIN_RESERVATION() {
           <aside aria-live="polite">
             <Icon type={[4,6].includes(activeService) ? 'feet' : 'lotus'} />
             <h3>{service ? service[1] : 'Ihre Behandlung'}</h3>
-            {service ? descriptions[activeService - 1] : 'Wählen Sie eine Behandlung, um mehr darüber zu erfahren.'}
+            {service ? (service[3] || descriptions[activeService - 1] || '') : 'Wählen Sie eine Behandlung, um mehr darüber zu erfahren.'}
             <Icon />
           </aside>
           </div>
@@ -101,23 +122,27 @@ export default function P03_TERMIN_RESERVATION() {
           <div className="week">
             <button aria-label="Vorherige Woche" onClick={() => changeWeek(-1)}>‹</button>
             <div aria-live="polite">
-              <Icon type="date" /> KW {monday.format('WW')} ({formatDate(monday)} – {formatDate(friday)})
+              <Icon type="date" /> KW {monday.format('WW')} ({formatDate(monday)} – {formatDate(lastDay)})
             </div>
             <button aria-label="Nächste Woche" onClick={() => changeWeek(1)}>›</button>
           </div>
           <p>{service ? "Startzeiten für " + service[2] + " Minuten" : "Bitte zuerst eine Behandlung wählen."} · Für weitere Zeiten nach unten scrollen.</p>
+          {isError && <p role="alert">Zeiten konnten nicht geladen werden. <button onClick={refetch}>Erneut laden</button></p>}
+          {!schedule && !isError && <p>Termine werden geladen …</p>}
+          {hours.data && !hours.isError && !rows.length && <p>Keine passenden Öffnungszeiten verfügbar.</p>}
           <div className="calendar">
-            {openingHours.map(([weekday], i) => {
+            {openingHours.map(([weekday, , weekdayIndex], i) => {
               const day = weekday.slice(0, 2);
-              const date = monday.clone().add(i, 'days');
+              const date = monday.clone().add(weekdayIndex, 'days');
+              const iso = date.format('YYYY-MM-DD');
               return (
                 <div key={day}>
                   <div className="day">{day}<b>{date.date()}. {months[date.month()]}</b></div>
                   {rows.map(({ time, available }) => {
                     const label = day + ', ' + formatDate(date) + ' · ' + time + ' Uhr';
-                    return !available[i] ? <span key={time}>–</span> :
-                      <button disabled={!service} key={time} aria-label={label} aria-pressed={slot === label}
-                        onClick={() => dispatch(selectSlot(label))}>{time}</button>;
+                    return !available[i] || blocked(iso, time) ? <span key={time}>–</span> :
+                      <button disabled={!service} key={time} aria-label={label} aria-pressed={slot?.label === label}
+                        onClick={() => { reset(); dispatch(selectSlot({ day: iso, time, label })); }}>{time}</button>;
                   })}
                 </div>
               );
@@ -129,23 +154,30 @@ export default function P03_TERMIN_RESERVATION() {
           <dl>
             <div><dt><Icon />Behandlung</dt><dd>{service?.[1] || '–'}</dd></div>
             <div><dt><Icon type="clock" />Dauer</dt><dd>{service ? service[2] + ' Minuten' : '–'}</dd></div>
-            <div><dt><Icon type="date" />Datum</dt><dd>{slot.split(' · ')[0] || '–'}</dd></div>
-            <div><dt><Icon type="clock" />Uhrzeit</dt><dd>{slot.split(' · ')[1] || '–'}</dd></div>
+            <div><dt><Icon type="date" />Datum</dt><dd>{slot?.label.split(' · ')[0] || '–'}</dd></div>
+            <div><dt><Icon type="clock" />Uhrzeit</dt><dd>{slot?.label.split(' · ')[1] || '–'}</dd></div>
           </dl>
           <button className="book" disabled={!service || !slot} aria-expanded={expanded}
             onClick={() => dispatch(toggleForm())}><Icon type="date" />Termin buchen</button>
-          {expanded && <>
-          <form onSubmit={review}>
-            <label>Vorname<input name="first" value={first} onChange={handleNameChange} autoComplete="given-name" required pattern=".*\S.*" /></label>
-            <label>Nachname<input name="last" value={last} onChange={handleNameChange} autoComplete="family-name" required pattern=".*\S.*" /></label>
-            <button disabled={!service || !slot}>Termin prüfen →</button>
+          {expanded && service && <>
+          <form onSubmit={submit}>
+            <label>Vorname<input name="first" value={first} onChange={handleNameChange} maxLength={79} autoComplete="given-name" required pattern=".*\S.*" /></label>
+            <label>Nachname<input name="last" value={last} onChange={handleNameChange} maxLength={79} autoComplete="family-name" required pattern=".*\S.*" /></label>
+            <label>E-Mail<input type="email" name="email" autoComplete="email" maxLength={254} required value={email} onChange={handleNameChange} /></label>
+            {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot.label}</p>}
+            <button disabled={!slot || blocked(slot.day, slot.time)}>
+              {isLoading ? 'Wird gespeichert …' : reviewed ? 'Anfrage absenden' : 'Termin prüfen →'}
+            </button>
           </form>
-          <div role="status">
-            {reviewed && <p>{first.trim()} {last.trim()} · {service[1]} ({service[2]} Min.) · {slot}</p>}
-            Vorschau ohne Abgleich mit bereits gebuchten Terminen. Es wird keine Buchung übermittelt.
-          </div>
           </>}
+          <div role="status">
+            {isSuccess && <p>Ihre Anfrage ist eingegangen. Der Termin ist erst nach Bestätigung durch die Praxis verbindlich.</p>}
+            {slot && (error?.status === 409 || (schedule && !isError && blocked(slot.day, slot.time))) ?
+              <p>Diese Zeit ist nicht mehr verfügbar. Bitte wählen Sie eine andere Zeit.</p> :
+              error && <p>Die Anfrage konnte nicht gespeichert werden. Bitte prüfen Sie die Eingaben oder kontaktieren Sie die Praxis.</p>}
+          </div>
         </section>
+        </fieldset>
       </main>
     </div>
   );

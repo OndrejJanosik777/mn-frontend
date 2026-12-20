@@ -2,13 +2,17 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import './PracticeFooter.scss';
 
-import { openingHours, formatTime } from '../../app/openingHours';
+import { useHoursQuery } from '../../app/features/appointmentApi';
+import { formatTime } from '../../app/openingHours';
 
 export default function PracticeFooter() {
+  const { data: openingHours = [], isError, isLoading } = useHoursQuery(undefined, { refetchOnMountOrArgChange: true });
   return (
     <footer className="practice-footer">
         <section>
           <h2>Öffnungszeiten</h2>
+          {isLoading && <p>Öffnungszeiten werden geladen …</p>}
+          {isError && <p>Öffnungszeiten derzeit nicht verfügbar.</p>}
           <dl>{openingHours.map(([day, periods]) => (
             <div key={day}><dt>{day}</dt><dd>{periods.map(([start, end]) => (
               <div key={start}>{formatTime(start, '.')} – {formatTime(end, '.')}</div>

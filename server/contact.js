@@ -1,25 +1,18 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
+const { render } = require('react-email');
+const { createElement } = require('react');
+const { Email } = require('../src/components/email/email');
 
 const recipient = 'ondrej.janosik@gmail.com';
+const practiceCc = 'kontakt@medicina-naturalis.ch';
 
-function smtpTransport(env) {
-  const port = Number(env.SMTP_PORT || 587);
-  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) return null;
-  return nodemailer.createTransport({
-    host: env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    requireTLS: true,
-    auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-    connectionTimeout: 10000,
-    greetingTimeout: 10000,
-    socketTimeout: 15000,
-  });
+function createClient() {
+  return process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 }
 
-module.exports = function registerContact(app, transport = smtpTransport(process.env)) {
+module.exports = function registerContact(app, client = createClient(), from = process.env.RESEND_FROM) {
   const limit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5 });
   app.post('/api/contact', limit, express.json({ limit: '12kb' }), async (req, res) => {
     const { name, email, message } = req.body || {};
@@ -28,17 +21,23 @@ module.exports = function registerContact(app, transport = smtpTransport(process
         !/^[a-zA-Z0-9._%+'-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(email)) {
       return res.sendStatus(400);
     }
-    if (!transport) return res.sendStatus(503);
+    if (!client || !from) return res.sendStatus(503);
 
     try {
-      const result = await transport.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      const html = await render(createElement(Email, {
+        name: name.trim(), email, message: message.trim(),
+      }));
+      const { data, error } = await client.emails.send({
+        from,
+        html,
         to: recipient,
+        // Resend's test domain only permits the account owner's address.
+        ...(/@resend\.dev>?\s*$/i.test(from) ? {} : { cc: practiceCc }),
         replyTo: email,
         subject: 'Kontaktanfrage – Medicina Naturalis',
         text: [name.trim(), email, '', message.trim()].join('\n'),
       });
-      return res.sendStatus(result.accepted.includes(recipient) ? 204 : 502);
+      return res.sendStatus(!error && data?.id ? 204 : 502);
     } catch {
       return res.sendStatus(502);
     }
