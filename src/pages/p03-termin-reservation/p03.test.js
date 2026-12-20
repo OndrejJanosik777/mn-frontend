@@ -1,4 +1,5 @@
 import React from 'react';
+import { HashRouter } from 'react-router';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { configureStore } from '@reduxjs/toolkit';
 import { Provider } from 'react-redux';
@@ -22,13 +23,14 @@ test('Belegte Zeiten auslassen und erst nach Prüfung die Anfrage schicken', asy
     { day: '2035-01-01', time: '12:30', finish: '13:30' },
   ] } });
   useRequestAppointmentMutation.mockReturnValue([request, { reset: jest.fn() }]);
-  render(<Provider store={store}><Reservation /></Provider>);
+  render(<Provider store={store}><HashRouter><Reservation /></HashRouter></Provider>);
   const termsLink = screen.getByRole('link', { name: 'AGB lesen' });
-  expect(termsLink.href).toBe('https://medicina-naturalis.ch/agb');
+  expect(termsLink.getAttribute('href')).toBe('#/agb');
   expect(termsLink.target).toBe('_blank');
   expect(screen.queryByLabelText(/Mo,.*12:00 Uhr/)).toBeNull();
   fireEvent.click(screen.getByLabelText(/Mo,.*13:30 Uhr/));
   fireEvent.click(screen.getByText('Termin buchen'));
+  expect(screen.getByRole('link', { name: /Geschäftsbedingungen/ }).href).toBe(termsLink.href);
   for (const [field, value] of [['Vorname','Test'],['Nachname','Person'],['E-Mail','test@example.org']]) {
     fireEvent.change(screen.getByLabelText(field), { target: { value } });
   }
