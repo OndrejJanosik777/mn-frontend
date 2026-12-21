@@ -65,7 +65,9 @@ export default function P03_TERMIN_RESERVATION() {
   const [request, { isLoading, error, isSuccess, reset }] = useRequestAppointmentMutation();
 
   function blocked(day, time) {
-    if (!schedule || isError || catalog.isError || hours.isError || day + ' ' + time <= schedule.now) return true;
+    if (!schedule || isError || catalog.isError || hours.isError) return true;
+    const start = day + ' ' + time;
+    if (start <= schedule.now || start < schedule.earliest) return true;
     const finish = formatTime(Number(time.slice(0, 2)) * 60 + Number(time.slice(3)) + (service?.[2] || 45));
     return schedule.busy.some(item => item.day === day && item.time < finish && item.finish > time);
   }
@@ -132,6 +134,7 @@ export default function P03_TERMIN_RESERVATION() {
         </section>
         <section>
           <h2><span>2</span>{t('Datum und Uhrzeit wählen')}</h2>
+          <p>{t('Bitte buchen Sie Ihren Termin mindestens eine Stunde im Voraus.')}</p>
           <div className="week">
             <button aria-label={t('Vorherige Woche')} onClick={() => changeWeek(-1)}>‹</button>
             <div aria-live="polite">

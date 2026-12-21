@@ -24,11 +24,12 @@ test('Sprachwechsel behält Termin und Eingaben bei', () => {
   jest.spyOn(window, 'scrollTo').mockImplementation(() => {});
   const api = { activeService: 2, activeMoment: moment('2035-01-01') };
   const store = configureStore({ reducer: { language, reservation, api: () => api }, middleware: get => get({ serializableCheck: false }) });
-  useBusyQuery.mockReturnValue({ currentData: { now: '2034-12-31 12:00', busy: [] } });
+  useBusyQuery.mockReturnValue({ currentData: { now: '2035-01-01 12:30', earliest: '2035-01-01 13:30', busy: [] } });
   useRequestAppointmentMutation.mockReturnValue([jest.fn(), { reset: jest.fn() }]);
   render(<Provider store={store}><LanguageProvider><HashRouter>
     <SwitchLanguage /><Reservation />
   </HashRouter></LanguageProvider></Provider>);
+  expect(screen.queryByLabelText(/Mo,.*13:15 Uhr/)).toBeNull();
   fireEvent.click(screen.getByLabelText(/Mo,.*13:30 Uhr/));
   fireEvent.click(screen.getByText('Termin buchen'));
   fireEvent.change(screen.getByLabelText('Vorname'), { target: { value: 'Anna' } });
